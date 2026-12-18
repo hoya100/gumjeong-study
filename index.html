@@ -29,10 +29,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- ?v=21 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
+  <!-- ?v=22 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -53,11 +53,6 @@
         </label>
       </header>
 
-      <!-- 오늘의 한마디 -->
-      <div id="quote-card" class="quote-card" hidden>
-        <p id="quote-text" class="quote-text"></p>
-        <p id="quote-author" class="quote-author"></p>
-      </div>
 
       <!-- 처음 온 사람용 안내: 이 사이트가 '문제만 주는 곳'이 아니라 복습·약점까지 챙겨준다는 걸 3줄로 알려줘요.
            몇 문제 풀고 나면, 또는 '닫기'를 누르면 다시 안 보여요. -->
@@ -100,9 +95,15 @@
       <div id="tools" class="tools"></div>
 
       <h2 class="section-title">과목별로 풀기</h2>
-      <div id="ready-list" class="ready-list"></div>
+      <div id="ready-list" class="tools"></div>
       <!-- 준비 중인 과목: 누를 수 없으니 칩 10개 대신 한 줄 글로. -->
       <p id="soon-list" class="soon-line"></p>
+
+      <!-- 오늘의 한마디: 읽을거리라 할 일(위) 다음, 맨 아래에 조용히 둬요. -->
+      <div id="quote-card" class="quote-card" hidden>
+        <p id="quote-text" class="quote-text"></p>
+        <p id="quote-author" class="quote-author"></p>
+      </div>
 
       <!-- 소개: 꼭 필요한 고지(공식 기출 아님, AI 제작)는 늘 보이게, 자세한 설명은 접어둬요. -->
       <footer class="about">
@@ -152,14 +153,14 @@
       <!-- 약점 안내: 숫자만 보여주면 해석은 사용자 몫이 돼요. 결론을 한 문장으로 말해줘요. -->
       <div id="weak-box" class="card weak-box"></div>
 
-      <!-- 흐름 문제: 이 사이트만의 특징. 단원 목록보다 위에 눈에 띄게 둬요. -->
-      <button id="flow-card" class="flow-card" hidden>
-        <div>
-          <p class="flow-badge">흐름으로 익히기</p>
-          <p class="flow-title">사건 순서 맞히기</p>
-          <p class="flow-desc">한국사는 흐름이에요. 사건 4개를 일어난 순서대로 눌러보세요.</p>
-        </div>
-        <span class="flow-foot"><span id="flow-count"></span><span class="go">풀기 ›</span></span>
+      <!-- 흐름 문제: 한국사만 있어요. 다른 줄과 같은 목록 모양으로. -->
+      <button id="flow-card" class="tool flow-row" hidden>
+        <span class="tool-main">
+          <span class="tool-name">사건 순서 맞히기</span>
+          <span class="tool-desc">사건 4개를 일어난 순서대로 눌러요</span>
+        </span>
+        <span class="tool-stat" id="flow-count"></span>
+        <span class="tool-arrow" aria-hidden="true">›</span>
       </button>
 
       <div class="map-head">
@@ -210,6 +211,9 @@
         <p id="order-hint" class="order-hint">먼저 일어난 사건부터 차례대로 누르세요. 칸을 누르면 빠져요.</p>
         <div id="order-pool" class="choices"></div>
       </div>
+
+      <!-- 모르겠어요: 찍어서 맞히면 '아는 문제'로 기록돼 복습에서 빠져요. 모르면 솔직히 누르게 해요. -->
+      <button id="dont-know" class="dont-know">모르겠어요</button>
 
       <div id="quiz-feedback" class="card feedback" hidden>
         <p id="feedback-title" class="feedback-title"></p>
@@ -293,6 +297,6 @@
     계속 그러면 Ctrl+Shift+R(맥은 Cmd+Shift+R)로 강력 새로고침해 주세요.
   </div>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

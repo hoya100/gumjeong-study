@@ -514,3 +514,33 @@ details[open] summary { margin-bottom: 4px; }
 .schedule-steps strong { font-size: 15px; font-variant-numeric: tabular-nums; }
 .schedule-steps small { font-size: 12px; color: var(--muted); }
 .schedule-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+/* =============================================================
+   v22: 배치 정리
+   - 과목 목록도 '복습과 약점'과 같은 한 카드 목록
+   - 단원 카드 간결하게, 흐름 문제는 목록 한 줄
+   - 퀴즈: 모르겠어요
+   ============================================================= */
+.flow-row { margin-top: 12px; background: var(--card); border-radius: var(--radius); }
+.weak-box { background: none; padding: 4px 4px 0; font-size: 13px; color: var(--muted); }
+
+.unit-list { gap: 8px; }
+.unit-card { padding: 14px 18px; }
+.unit-range { margin: 0 0 10px; }
+.unit-bar { height: 6px; }
+.unit-foot { margin: 6px 0 0; }
+.unit-card.weak { border-color: transparent; box-shadow: inset 3px 0 0 var(--bad); }
+
+.dont-know {
+  display: block; margin: 16px auto 0; padding: 8px 16px;
+  border: none; background: none; color: var(--muted);
+  font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
+}
+.order-box ~ .dont-know { margin-top: 12px; }
+
+.quote-card { margin: 32px 0 0; border-left-width: 2px; border-left-color: var(--line); }
+.quote-text { font-size: 14px; }
+
+.today-plan strong { color: var(--ink); font-weight: 700; margin-right: 8px; }
+.plan-detail { color: var(--muted); font-size: 14px; }
+.today-foot .text-btn { margin-left: auto; }

@@ -259,7 +259,7 @@ function renderDday() {
 function reviewCardHtml(subjectName, count) {
   return (
     '<div class="review-text"><strong>오늘 복습할 문제 ' + count + "개</strong>" +
-    "<small>" + escapeHtml(subjectName) + " · 잊어버리기 전에 다시 보면 오래 기억해요</small></div>" +
+    "<small>" + escapeHtml(subjectName) + " · 잊기 전에 다시 보면 오래 기억해요</small></div>" +
     '<span class="primary go-btn">복습하기</span>'
   );
 }
@@ -393,7 +393,6 @@ function renderToday(entries) {
   const info = state.homeInfo || { wrong: 0, seen: 0 };
   state.todayPlan = plan;
   const multi = entries.length > 1;
-  const tag = (subject) => (multi ? '<span class="plan-subject">' + escapeHtml(subject.name) + "</span> " : "");
 
   $("today-count").textContent = Math.min(plan.done, plan.goal) + " / " + plan.goal + "문제";
   const bar = $("today-bar");
@@ -405,14 +404,18 @@ function renderToday(entries) {
   if (plan.remaining === 0) {
     items.push('<li class="done-msg">오늘 목표를 채웠어요.</li>');
   } else {
-    // 줄마다 종류 표시(복습/약점/새 문제)를 붙여서, 어떤 기능이 들어갔는지 한눈에 보여요.
-    plan.reviewParts.forEach((p) =>
-      items.push('<li><span class="kind">복습</span><span>' + tag(p.subject) + p.count + "문제</span></li>"));
-    plan.newParts.forEach((p) => {
-      const weak = p.st.weak && p.unit.name === p.st.weak.name;
-      items.push('<li><span class="kind' + (weak ? " weak" : "") + '">' + (weak ? "약점" : "새 문제") + "</span><span>" +
-        tag(p.subject) + p.count + "개 · " + escapeHtml(p.unit.name) + "</span></li>");
-    });
+    // 종류(복습/약점/새 문제)마다 한 줄. 과목이 많아도 최대 세 줄이라 카드가 길어지지 않아요.
+    const row = (kind, cls, parts) => {
+      if (!parts.length) return;
+      const total = parts.reduce((sum, p) => sum + p.count, 0);
+      items.push('<li><span class="kind' + cls + '">' + kind + "</span><span><strong>" + total + "문제</strong>" +
+        '<span class="plan-detail">' + parts.map((p) => escapeHtml(p.label)).join(" · ") + "</span></span></li>");
+    };
+    const isWeak = (p) => p.st.weak && p.unit.name === p.st.weak.name;
+    const unitLabel = (p) => (multi ? p.subject.name + " " : "") + p.unit.name;
+    row("복습", "", plan.reviewParts.map((p) => ({ count: p.count, label: p.subject.name + " " + p.count })));
+    row("약점", " weak", plan.newParts.filter(isWeak).map((p) => ({ count: p.count, label: unitLabel(p) })));
+    row("새 문제", "", plan.newParts.filter((p) => !isWeak(p)).map((p) => ({ count: p.count, label: unitLabel(p) })));
     if (!items.length) items.push("<li>고른 과목의 문제를 모두 한 번씩 풀었어요! 과목을 눌러 전체 범위로 다시 다져보세요.</li>");
   }
   $("today-plan").innerHTML = items.join("");
@@ -439,7 +442,7 @@ function renderToday(entries) {
     sum + dueIdsBy(e.subject.id, addDays(1)).length - dueIds(e.subject.id).length, 0);
   $("tomorrow-text").textContent = tomorrowDue > 0
     ? "내일은 복습 " + tomorrowDue + "문제가 새로 생겨요."
-    : "틀린 문제는 다음 날 복습으로 다시 나와요.";
+    : ""; // 복습 설명은 아래 '복습과 약점' 목록에 있으니 여기선 비워요.
 
   // 설정 열기/닫기: 평소엔 "하루 20문제 · 4과목 · 변경" 한 줄만 보여요.
   const toggle = $("goal-toggle");
@@ -528,10 +531,11 @@ async function renderHome() {
     }
 
     const card = document.createElement("button");
-    card.className = "subject-card";
+    card.className = "tool";
     card.innerHTML =
-      '<div class="info"><strong>' + escapeHtml(subject.name) + "</strong><small>" +
-      escapeHtml(summary) + '</small></div><span class="secondary go-btn">단원별로 보기</span>';
+      '<span class="tool-main"><span class="tool-name">' + escapeHtml(subject.name) + "</span>" +
+      '<span class="tool-desc">' + escapeHtml(summary) + "</span></span>" +
+      '<span class="tool-arrow" aria-hidden="true">›</span>';
     card.addEventListener("click", () => openSubject(subject));
     readyList.appendChild(card);
   }
@@ -675,7 +679,8 @@ async function openSubject(subject) {
   // 약점 안내 문장. 상황에 따라 세 가지로 말해요.
   const weakBox = $("weak-box");
   weakBox.classList.toggle("has-weak", Boolean(st.weak));
-  weakBox.hidden = st.seenTotal === 0;
+  // 약한 단원은 단원 카드의 '가장 약함' 표시로 충분해요. 상자는 아직 약점을 못 찾았을 때만 안내로 보여요.
+  weakBox.hidden = st.seenTotal === 0 || Boolean(st.weak);
   if (st.weak) {
     weakBox.innerHTML =
       "지금 가장 약한 단원은 <strong>" + escapeHtml(st.weak.name) + "</strong>이에요. " +
@@ -690,7 +695,7 @@ async function openSubject(subject) {
   // 흐름 문제 카드: 이 사이트만의 특징이라 단원 목록보다 위에 따로 보여줘요.
   const flowBtn = $("flow-card");
   flowBtn.hidden = st.flowCount === 0;
-  $("flow-count").textContent = "흐름 문제 " + st.flowCount + "개";
+  $("flow-count").textContent = st.flowCount + "문제";
 
   // 단원 카드: 카드 전체가 버튼. 정답률 막대 색으로 한눈에 상태를 보여줘요.
   const list = $("unit-list");
@@ -705,7 +710,7 @@ async function openSubject(subject) {
       '<span class="unit-rate">' + (u.seen ? u.rate + "%" : "시작 전") + "</span></div>" +
       '<p class="unit-range">' + escapeHtml(u.range || "") + "</p>" +
       '<div class="unit-bar"><div class="' + level + '" style="width:' + (u.seen ? Math.max(u.rate, 4) : 0) + '%"></div></div>' +
-      '<div class="unit-foot"><span>' + u.seen + "/" + u.total + '문제 풀이</span><span class="go">풀기 ›</span></div>';
+      '<p class="unit-foot">' + u.seen + "/" + u.total + "문제 풀이</p>";
     card.addEventListener("click", () => startQuiz("unit", u.name));
     list.appendChild(card);
   });
@@ -866,6 +871,7 @@ function renderQuestion() {
 
   const nextBtn = $("next-btn");
   nextBtn.disabled = true;
+  $("dont-know").hidden = false;
 
   if (isOrder(q)) renderOrder(q);
   else renderChoice(q);
@@ -1016,10 +1022,11 @@ function recordResult(q, isCorrect) {
 }
 
 // 해설 보여주기 + 다음 버튼 열기 (두 문제 종류 공통)
-function showFeedback(q, isCorrect, extra, note) {
+function showFeedback(q, isCorrect, extra, note, gaveUp) {
+  $("dont-know").hidden = true;
   const title = $("feedback-title");
-  title.textContent = isCorrect ? "정답이에요" : "아쉬워요";
-  title.className = "feedback-title " + (isCorrect ? "good" : "bad");
+  title.textContent = isCorrect ? "정답이에요" : gaveUp ? "정답을 확인해요" : "아쉬워요";
+  title.className = "feedback-title " + (isCorrect ? "good" : gaveUp ? "" : "bad");
   // 1) 흐름 문제를 틀렸으면 정답 순서를 번호 목록으로
   const orderBox = $("feedback-order-box");
   const showOrder = isOrder(q) && !isCorrect;
@@ -1101,6 +1108,24 @@ function checkOrder() {
 
   // 틀렸으면 정답 순서를 먼저 번호 목록으로 보여 주고, 그 아래에 '왜' 해설을 이어 붙여요.
   showFeedback(q, isCorrect, null, recordResult(q, isCorrect));
+}
+
+// 모르겠어요: 틀린 것과 똑같이 기록해요(오답노트 + 내일 복습). 정답만 보여주고 넘어가요.
+function dontKnow() {
+  const q = state.questions[state.index];
+  if (state.answered) return;
+  state.answered = true;
+  if (isOrder(q)) {
+    drawOrderSlots(q);
+    $("order-pool").hidden = true;
+    $("order-hint").hidden = true;
+  } else {
+    document.querySelectorAll("#quiz-choices .choice").forEach((btn) => {
+      btn.disabled = true;
+      btn.classList.add(btn.dataset.correct === "true" ? "correct" : "dim");
+    });
+  }
+  showFeedback(q, false, null, recordResult(q, false), true);
 }
 
 function next() {
@@ -1365,6 +1390,7 @@ async function init() {
   on("subject-wrong-btn", "click", () => startQuiz("wrong"));
   on("flow-card", "click", () => startQuiz("flow"));
   on("support-btn", "click", onSupportClick);
+  on("dont-know", "click", dontKnow);
   on("guide-close", "click", () => {
     save("guideClosed", true);
     $("guide-card").hidden = true;
