@@ -29,10 +29,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- ?v=20 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
+  <!-- ?v=24 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -53,19 +53,28 @@
         </label>
       </header>
 
-      <!-- 오늘의 한마디 -->
-      <div id="quote-card" class="quote-card" hidden>
-        <p id="quote-text" class="quote-text"></p>
-        <p id="quote-author" class="quote-author"></p>
+
+      <!-- 처음 온 사람용 안내: 이 사이트가 '문제만 주는 곳'이 아니라 복습·약점까지 챙겨준다는 걸 3줄로 알려줘요.
+           몇 문제 풀고 나면, 또는 '닫기'를 누르면 다시 안 보여요. -->
+      <div id="guide-card" class="card guide-card" hidden>
+        <p class="guide-title">이 사이트는 이렇게 공부해요</p>
+        <ol class="guide-steps">
+          <li>하루 목표(처음엔 20문제)를 10문제씩 나눠 풀어요. 과목은 골고루 섞여요.</li>
+          <li>틀린 문제는 오답노트에 모이고 1·3·7일 뒤에 다시 나와요.</li>
+          <li>단원별 정답률로 약한 단원을 찾아 계획에 넣어줘요.</li>
+        </ol>
+        <button id="guide-close" class="guide-close" aria-label="안내 닫기">닫기</button>
       </div>
 
-      <!-- 오늘의 학습: 이 화면의 주인공. 들어오자마자 '오늘 할 것'이 보여야 고민 없이 시작해요. -->
+      <!-- 오늘의 학습: 이 화면의 주인공. 들어오자마자 '오늘 할 것'이 보여야 고민 없이 시작해요.
+           '왜 이걸 하라는지' 한 줄(today-why)을 같이 보여줘야 추천을 믿고 눌러요. -->
       <div id="today-card" class="card today-card" hidden>
         <div class="today-head">
           <p class="today-title">오늘의 학습</p>
           <span id="today-count" class="today-count"></span>
         </div>
         <div class="unit-bar today-bar"><div id="today-bar"></div></div>
+        <p id="today-why" class="today-why"></p>
         <ul id="today-plan" class="today-plan"></ul>
         <button id="today-start" class="primary wide"></button>
         <div class="today-foot">
@@ -81,10 +90,20 @@
         </div>
       </div>
 
-      <h2 class="section-title">과목</h2>
-      <div id="ready-list" class="ready-list"></div>
+      <!-- 공부 도구: 복습·오답노트·약점 지도·흐름 문제를 홈에서 바로 보이게. 칸마다 '지금 상태'를 숫자로 보여줘요. -->
+      <h2 class="section-title">복습과 약점</h2>
+      <div id="tools" class="tools"></div>
+
+      <h2 class="section-title">과목별로 풀기</h2>
+      <div id="ready-list" class="tools"></div>
       <!-- 준비 중인 과목: 누를 수 없으니 칩 10개 대신 한 줄 글로. -->
       <p id="soon-list" class="soon-line"></p>
+
+      <!-- 오늘의 한마디: 읽을거리라 할 일(위) 다음, 맨 아래에 조용히 둬요. -->
+      <div id="quote-card" class="quote-card" hidden>
+        <p id="quote-text" class="quote-text"></p>
+        <p id="quote-author" class="quote-author"></p>
+      </div>
 
       <!-- 소개: 꼭 필요한 고지(공식 기출 아님, AI 제작)는 늘 보이게, 자세한 설명은 접어둬요. -->
       <footer class="about">
@@ -134,17 +153,21 @@
       <!-- 약점 안내: 숫자만 보여주면 해석은 사용자 몫이 돼요. 결론을 한 문장으로 말해줘요. -->
       <div id="weak-box" class="card weak-box"></div>
 
-      <!-- 흐름 문제: 이 사이트만의 특징. 단원 목록보다 위에 눈에 띄게 둬요. -->
-      <button id="flow-card" class="flow-card" hidden>
-        <div>
-          <p class="flow-badge">흐름으로 익히기</p>
-          <p class="flow-title">사건 순서 맞히기</p>
-          <p class="flow-desc">한국사는 흐름이에요. 사건 4개를 일어난 순서대로 눌러보세요.</p>
-        </div>
-        <span class="flow-foot"><span id="flow-count"></span><span class="go">풀기 ›</span></span>
+      <!-- 흐름 문제: 한국사만 있어요. 다른 줄과 같은 목록 모양으로. -->
+      <button id="flow-card" class="tool flow-row" hidden>
+        <span class="row-icon tone-purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+        <span class="tool-main">
+          <span class="tool-name">사건 순서 맞히기</span>
+          <span class="tool-desc">사건 4개를 일어난 순서대로 눌러요</span>
+        </span>
+        <span class="tool-stat" id="flow-count"></span>
+        <span class="tool-arrow" aria-hidden="true">›</span>
       </button>
 
-      <h2 class="section-title">단원별로 풀기</h2>
+      <div class="map-head">
+        <h2 class="section-title">단원별 풀기 · 약점 지도</h2>
+        <p class="map-legend"><i class="low"></i>60% 미만<i class="mid"></i>60~79%<i class="high"></i>80% 이상</p>
+      </div>
       <div id="unit-list" class="unit-list"></div>
 
       <!-- 용어 설명: 궁금한 사람만 펼쳐 보게 접어둬요. -->
@@ -190,6 +213,9 @@
         <div id="order-pool" class="choices"></div>
       </div>
 
+      <!-- 모르겠어요: 찍어서 맞히면 '아는 문제'로 기록돼 복습에서 빠져요. 모르면 솔직히 누르게 해요. -->
+      <button id="dont-know" class="dont-know">모르겠어요</button>
+
       <div id="quiz-feedback" class="card feedback" hidden>
         <p id="feedback-title" class="feedback-title"></p>
         <!-- 흐름 문제를 틀렸을 때: 정답 순서를 번호 목록으로 따로 보여줘요 -->
@@ -198,6 +224,8 @@
           <ol id="feedback-order" class="feedback-order"></ol>
         </div>
         <p id="feedback-text"></p>
+        <!-- 기록이 어디로 갔는지(오답노트 담김, 복습 단계) 한 줄로 알려줘요. 기능이 '보이게' 하는 장치예요. -->
+        <p id="feedback-note" class="feedback-note" hidden></p>
         <!-- 해설 끝의 '👉 흐름/구별' 한 줄을 눈에 띄는 요약 상자로 따로 보여줘요 -->
         <div id="feedback-tip" class="feedback-tip" hidden></div>
         <!-- 제보 링크 + 문제 번호. 폼에 번호가 자동으로 안 채워져도, 보고 적을 수 있게 같이 보여줘요. -->
@@ -229,7 +257,21 @@
       <p id="result-message" class="result-message"></p>
       <p id="result-today" class="result-today"></p>
 
-      <!-- 응원 칸: 점수 바로 아래 한 줄. 틀린 문제를 안 보는 사람도 볼 수 있게 위로 올렸어요.
+
+      <!-- 틀린 문제가 언제 다시 나오는지 날짜로 보여줘요. '1·3·7일 복습'이 실제로 돌아간다는 걸 느끼게요. -->
+      <div id="result-schedule" class="result-schedule" hidden>
+        <p class="schedule-title" id="schedule-title"></p>
+        <ol id="schedule-steps" class="schedule-steps"></ol>
+        <p class="schedule-note">제때 맞히면 다음 복습으로 넘어가고, 세 번 모두 맞히면 끝나요.</p>
+      </div>
+
+      <div id="result-wrong" class="result-wrong" hidden>
+        <h2 class="section-title">이번에 다시 볼 문제</h2>
+        <ul id="result-wrong-list"></ul>
+        <button id="result-wrong-more" class="text-btn more-btn" hidden></button>
+      </div>
+
+      <!-- 응원 칸: 공부 흐름(점수 → 복습 날짜 → 다시 볼 문제)을 끊지 않게 맨 아래에 둬요.
            - 실제 후원 주소(donateUrl)가 있으면: 그 주소로 가는 링크
            - 없고 supportMode가 "intent"면: '수요 검증' 버튼. 누르면 아직 준비 중이라고 솔직하게 알리고,
              몇 명이 '돈을 낼 마음'이 있었는지 익명으로 하루 한 번만 세요. -->
@@ -240,12 +282,6 @@
           고마워요! 후원 기능은 아직 준비 중이라 돈은 받지 않아요.
           눌러주신 마음은 이름 없이 '응원 1'로만 세어 둘게요.
         </p>
-      </div>
-
-      <div id="result-wrong" class="result-wrong" hidden>
-        <h2 class="section-title">이번에 틀린 문제</h2>
-        <ul id="result-wrong-list"></ul>
-        <button id="result-wrong-more" class="text-btn more-btn" hidden></button>
       </div>
     </div>
 
@@ -263,6 +299,6 @@
     계속 그러면 Ctrl+Shift+R(맥은 Cmd+Shift+R)로 강력 새로고침해 주세요.
   </div>
 
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

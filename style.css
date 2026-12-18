@@ -442,3 +442,162 @@ details[open] summary { margin-bottom: 4px; }
 .feedback-tip li + li { margin-top: 2px; }
 .tip-steps { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
 .tip-arrow { display: block; color: var(--accent); font-size: 12px; margin: 1px 0 1px 4px; }
+
+/* =============================================================
+   v21: 학습 기능이 잘 보이게
+   원칙: 장식 대신 정렬과 여백으로 구분해요. 이모지·알약 배지 없이,
+   색은 기존 의미(파랑=누를 것/추천, 빨강=약점, 초록=정답)에만 써요.
+   ============================================================= */
+
+/* 오늘의 학습: 계획 이유 한 줄 + 종류 글자 열 */
+.today-why { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+.today-why:empty { display: none; }
+.today-plan li:not(.done-msg)::before { content: none; }
+.today-plan li { gap: 12px; align-items: baseline; }
+.kind { flex-shrink: 0; width: 44px; font-size: 13px; color: var(--muted); }
+.kind.weak { color: var(--bad); }
+
+/* 처음 온 사람 안내: 카드보다 한 단계 조용하게 */
+.guide-card { position: relative; margin-bottom: 12px; background: transparent; border: 1px solid var(--line); }
+.guide-title { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.guide-steps { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--sub); }
+.guide-steps li::marker { color: var(--muted); font-size: 13px; }
+.guide-close {
+  position: absolute; top: 14px; right: 16px; border: none; background: none; padding: 4px;
+  font-size: 13px; color: var(--muted);
+}
+
+/* 복습과 약점: 한 카드 안의 목록. 이름 · 설명 왼쪽, 숫자 오른쪽 */
+.tools { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.tool {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px;
+  padding: 12px 16px 12px 20px; text-align: left;
+  background: none; border: none; color: var(--ink);
+}
+.tool + .tool { border-top: 1px solid var(--line); }
+@media (hover: hover) { .tool:not(:disabled):hover { background: var(--bg); } }
+.tool:disabled { cursor: default; }
+.tool-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tool-name { font-size: 15px; font-weight: 700; }
+.tool-pick { margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--accent); }
+.tool-desc { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-stat { flex-shrink: 0; font-size: 14px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+.tool.pick .tool-stat { color: var(--accent); }
+.tool:disabled .tool-stat { color: var(--muted); font-weight: 500; }
+.tool-arrow { flex-shrink: 0; font-size: 18px; color: var(--line); line-height: 1; }
+.tool:disabled .tool-arrow { visibility: hidden; }
+
+/* 약점 지도: 제목 옆 색 설명 + '가장 약함' 글자 */
+.map-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 12px; margin: 28px 0 10px; }
+.map-head .section-title { margin: 0; }
+.map-legend { margin: 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; }
+.map-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin: 0 4px 0 10px; }
+.map-legend i:first-child { margin-left: 0; }
+.map-legend i.low { background: var(--bad); }
+.map-legend i.mid { background: #f5a623; }
+.map-legend i.high { background: var(--good); }
+.weak-tag { margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--bad); }
+
+/* 풀이 뒤: 기록이 어디로 갔는지, 구분선 아래 작은 글씨로 */
+.feedback-note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+/* 결과 화면: 복습 날짜 한 줄 */
+.result-schedule { margin-top: 28px; text-align: left; }
+.schedule-title { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.schedule-steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--card); border-radius: 12px;
+}
+.schedule-steps li { display: flex; flex-direction: column; align-items: center; padding: 12px 4px; }
+.schedule-steps li + li { border-left: 1px solid var(--line); }
+.schedule-steps strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.schedule-steps small { font-size: 12px; color: var(--muted); }
+.schedule-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+/* =============================================================
+   v22: 배치 정리
+   - 과목 목록도 '복습과 약점'과 같은 한 카드 목록
+   - 단원 카드 간결하게, 흐름 문제는 목록 한 줄
+   - 퀴즈: 모르겠어요
+   ============================================================= */
+.flow-row { margin-top: 12px; background: var(--card); border-radius: var(--radius); }
+.weak-box { background: none; padding: 4px 4px 0; font-size: 13px; color: var(--muted); }
+
+.unit-list { gap: 8px; }
+.unit-card { padding: 14px 18px; }
+.unit-range { margin: 0 0 10px; }
+.unit-bar { height: 6px; }
+.unit-foot { margin: 6px 0 0; }
+.unit-card.weak { border-color: transparent; box-shadow: inset 3px 0 0 var(--bad); }
+
+.dont-know {
+  display: block; margin: 16px auto 0; padding: 8px 16px;
+  border: none; background: none; color: var(--muted);
+  font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
+}
+.order-box ~ .dont-know { margin-top: 12px; }
+
+.quote-card { margin: 32px 0 0; border-left-width: 2px; border-left-color: var(--line); }
+.quote-text { font-size: 14px; }
+
+.today-plan strong { color: var(--ink); font-weight: 700; margin-right: 8px; }
+.plan-detail { color: var(--muted); font-size: 14px; }
+.today-foot .text-btn { margin-left: auto; }
+
+/* =============================================================
+   v22: 색 강조 — 넘치지도 모자라지도 않게
+   - 목록 줄마다 왼쪽에 옅은 색 아이콘 칸 하나(배경은 옅게, 선만 진하게)
+   - 과목마다 색 하나: 국어 파랑 · 수학 초록 · 영어 주황 · 한국사 보라
+   - 진한 강조는 '지금 할 것'(파란 버튼, 추천 숫자)에만
+   ============================================================= */
+:root {
+  --orange: #e8890c; --orange-soft: #fff3e0;
+  --purple: #7c5cff; --purple-soft: #f0ecff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --orange: #ffb547; --orange-soft: #3a2a12;
+    --purple: #a58bff; --purple-soft: #2a2347;
+  }
+}
+.row-icon {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.row-icon svg { width: 20px; height: 20px; }
+.row-icon.letter { font-size: 15px; font-weight: 700; }
+.tone-blue { background: var(--accent-soft); color: var(--accent); }
+.tone-green { background: var(--good-soft); color: var(--good); }
+.tone-red { background: var(--bad-soft); color: var(--bad); }
+.tone-orange { background: var(--orange-soft); color: var(--orange); }
+.tone-purple { background: var(--purple-soft); color: var(--purple); }
+.tool { gap: 14px; padding-left: 16px; }
+.tool:disabled .row-icon { opacity: 0.45; }
+
+/* 오늘의 학습: 종류 글자에 의미 색 (복습 파랑, 약점 빨강, 새 문제 회색) */
+.kind { font-weight: 700; }
+
+.today-plan .kind.review { color: var(--accent); }
+
+/* 오늘의 학습 카드: 위쪽에 얇은 파란 선으로 '주인공' 표시 */
+.today-card { box-shadow: inset 0 3px 0 var(--accent); }
+
+/* 결과: 첫 복습 날짜(내일)만 파랗게 */
+.schedule-steps li:first-child strong { color: var(--accent); }
+
+/* 과목 화면 흐름 문제 줄 */
+.flow-row { gap: 14px; padding-left: 16px; }
+.top-title { display: flex; align-items: center; gap: 10px; }
+.top-title .row-icon { width: 32px; height: 32px; font-size: 14px; }
+
+/* v23: 검수 반영 */
+.tool:disabled .row-icon { opacity: 1; }          /* 비어 있어도 아이콘 색은 다른 줄과 같은 진하기 */
+.today-plan li { align-items: flex-start; }
+.today-plan .kind { line-height: 1.6; padding-top: 1px; }
+.plan-body { display: flex; flex-direction: column; }
+.plan-detail { color: var(--sub); font-size: 14px; line-height: 1.55; }
+.schedule-steps li { gap: 2px; }
+.schedule-steps small { order: -1; }
+.donate-line { margin: 28px 0 0; text-align: center; }
+.tool-stat.quiet { color: var(--muted); font-weight: 500; }

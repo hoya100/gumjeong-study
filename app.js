@@ -59,7 +59,13 @@ const state = {
   unit: null,        // 단원 모드일 때 고른 단원 이름
 };
 
-const MODE_LABEL = { all: "전체 범위", unit: "", wrong: "오답노트", review: "오늘의 복습", flow: "흐름 문제", today: "오늘의 학습", again: "틀린 문제 다시" };
+const MODE_LABEL = {
+  all: "전체 범위", unit: "", wrong: "오답노트", review: "오늘의 복습", flow: "흐름 문제",
+  today: "오늘의 학습", again: "틀린 문제 다시", reviewAll: "오늘의 복습", wrongAll: "오답노트",
+};
+// 여러 과목 문제가 한 판에 섞이는 모드. 문제마다 과목 이름을 붙이고, 끝나면 홈으로 돌아가요.
+const MIXED_MODES = ["today", "again", "reviewAll", "wrongAll"];
+const isMixed = (mode) => MIXED_MODES.includes(mode);
 
 // 하루 목표로 고를 수 있는 문제 수. 기본은 20문제(약 10분).
 const DAILY_GOALS = [10, 20, 30, 50];
@@ -253,7 +259,7 @@ function renderDday() {
 function reviewCardHtml(subjectName, count) {
   return (
     '<div class="review-text"><strong>오늘 복습할 문제 ' + count + "개</strong>" +
-    "<small>" + escapeHtml(subjectName) + " · 잊어버리기 전에 다시 보면 오래 기억해요</small></div>" +
+    "<small>" + escapeHtml(subjectName) + " · 잊기 전에 다시 보면 오래 기억해요</small></div>" +
     '<span class="primary go-btn">복습하기</span>'
   );
 }
@@ -364,11 +370,34 @@ function makePlan(entries) {
   return { goal, done, remaining, reviewParts, reviewPart, newParts, newPart };
 }
 
+// 오늘 계획을 '왜' 이렇게 짰는지 한 문장으로. 추천 이유가 보여야 믿고 눌러요.
+function todayReason(plan, info) {
+  if (plan.remaining === 0) {
+    return info.wrong > 0
+      ? "목표를 채웠어요. 남은 시간엔 오답노트를 정리해 보세요."
+      : "목표를 채웠어요. 더 풀면 내일이 가벼워져요.";
+  }
+  if (plan.reviewPart > 0) {
+    return "틀렸던 문제를 다시 볼 날이라 복습을 먼저 넣었어요.";
+  }
+  const weakPart = plan.newParts.find((p) => p.st.weak && p.unit.name === p.st.weak.name);
+  if (weakPart) {
+    // 몇 문제만 푼 단원에 '0%'를 들이밀면 기가 죽어요. 충분히 풀었을 때만 숫자를 보여줘요.
+    const w = weakPart.st.weak;
+    const name = weakPart.subject.name + " " + weakPart.unit.name;
+    return w.seen < 10
+      ? name + "은 아직 덜 익힌 단원이라 넣었어요."
+      : name + " 정답률이 " + w.rate + "%라서 이 단원을 넣었어요.";
+  }
+  if (info.seen === 0) return "내 시험 과목을 골고루 섞어서 내줘요.";
+  return "덜 푼 단원부터 골고루 채웠어요.";
+}
+
 function renderToday(entries) {
   const plan = makePlan(entries);
+  const info = state.homeInfo || { wrong: 0, seen: 0 };
   state.todayPlan = plan;
   const multi = entries.length > 1;
-  const tag = (subject) => (multi ? '<span class="plan-subject">' + escapeHtml(subject.name) + "</span> " : "");
 
   $("today-count").textContent = Math.min(plan.done, plan.goal) + " / " + plan.goal + "문제";
   const bar = $("today-bar");
@@ -378,23 +407,36 @@ function renderToday(entries) {
   // 오늘 할 일 목록. 과목이 여러 개면 줄마다 과목 이름을 앞에 붙여요.
   const items = [];
   if (plan.remaining === 0) {
-    items.push('<li class="done-msg">오늘 목표 달성! 더 풀면 내일이 더 가벼워져요.</li>');
+    items.push('<li class="done-msg">오늘 목표를 채웠어요.</li>');
   } else {
-    plan.reviewParts.forEach((p) => items.push("<li>" + tag(p.subject) + "복습 " + p.count + "문제</li>"));
-    plan.newParts.forEach((p) => {
-      const why = p.st.weak && p.unit.name === p.st.weak.name ? " (약점 단원)" : "";
-      items.push("<li>" + tag(p.subject) + "새 문제 " + p.count + "개 · " + escapeHtml(p.unit.name) + why + "</li>");
-    });
+    // 종류(복습/약점/새 문제)마다 한 줄. 과목이 많아도 최대 세 줄이라 카드가 길어지지 않아요.
+    const row = (kind, cls, parts) => {
+      if (!parts.length) return;
+      const total = parts.reduce((sum, p) => sum + p.count, 0);
+      // 과목(단원)은 줄마다 하나씩: 한 줄에 몰아 쓰면 줄바꿈이 빽빽해져요.
+      items.push('<li><span class="kind' + cls + '">' + kind + '</span><span class="plan-body"><strong>' + total + "문제</strong>" +
+        parts.map((p) => '<span class="plan-detail">' + escapeHtml(p.label) + "</span>").join("") + "</span></li>");
+    };
+    const isWeak = (p) => p.st.weak && p.unit.name === p.st.weak.name;
+    const unitLabel = (p) => (multi ? p.subject.name + " " : "") + p.unit.name;
+    row("복습", " review", plan.reviewParts.map((p) => ({ count: p.count, label: p.subject.name + " " + p.count + "문제" })));
+    const withCount = (p) => ({ count: p.count, label: unitLabel(p) + " " + p.count + "문제" });
+    row("약점", " weak", plan.newParts.filter(isWeak).map(withCount));
+    row("새 문제", "", plan.newParts.filter((p) => !isWeak(p)).map(withCount));
     if (!items.length) items.push("<li>고른 과목의 문제를 모두 한 번씩 풀었어요! 과목을 눌러 전체 범위로 다시 다져보세요.</li>");
   }
   $("today-plan").innerHTML = items.join("");
+  $("today-why").textContent = todayReason(plan, info);
 
   const start = $("today-start");
   const nothing = plan.reviewPart + plan.newPart === 0;
   start.hidden = plan.remaining > 0 && nothing;
-  start.textContent = plan.remaining === 0 ? "한 판 더 풀기" : plan.done === 0 ? "오늘 계획대로 시작" : "이어서 하기";
+  const doneGoWrong = plan.remaining === 0 && info.wrong > 0;
+  start.textContent = doneGoWrong ? "오답노트 " + info.wrong + "개 풀기"
+    : plan.remaining === 0 ? "한 판 더 풀기" : plan.done === 0 ? "오늘 계획대로 시작" : "이어서 하기";
   start.onclick = () => {
-    if (plan.remaining === 0) {
+    if (doneGoWrong) startQuiz("wrongAll");
+    else if (plan.remaining === 0) {
       // 목표를 채웠으면 계획 대신, 고른 과목 중 하나(날마다 바뀜)에서 한 판 더.
       state.subject = entries[dayNumber() % entries.length].subject;
       startQuiz("all");
@@ -402,10 +444,12 @@ function renderToday(entries) {
   };
 
   // 내일 미리보기: 내일까지 쌓일 복습 문제 수 (모든 고른 과목 합계)
-  const tomorrowDue = entries.reduce((sum, e) => sum + dueIdsBy(e.subject.id, addDays(1)).length, 0);
+  // 오늘 밀린 복습은 빼고, '내일 새로 생기는' 복습만 세요. 오늘 것과 겹쳐 세면 숫자가 헷갈려요.
+  const tomorrowDue = entries.reduce((sum, e) =>
+    sum + dueIdsBy(e.subject.id, addDays(1)).length - dueIds(e.subject.id).length, 0);
   $("tomorrow-text").textContent = tomorrowDue > 0
-    ? "내일은 복습 " + tomorrowDue + "문제부터 시작해요."
-    : "틀린 문제는 다음 날 복습으로 다시 나와요.";
+    ? "내일은 복습 " + tomorrowDue + "문제가 새로 생겨요."
+    : ""; // 복습 설명은 아래 '복습과 약점' 목록에 있으니 여기선 비워요.
 
   // 설정 열기/닫기: 평소엔 "하루 20문제 · 4과목 · 변경" 한 줄만 보여요.
   const toggle = $("goal-toggle");
@@ -466,7 +510,7 @@ async function renderHome() {
 
   // 준비 중인 과목: 누를 수 없으니 버튼이 아니라 작은 글자 칩으로.
   $("soon-list").textContent = soon.length
-    ? soon.map((s) => s.name).join(" · ") + " 과목은 준비 중이에요."
+    ? "다른 과목도 준비 중이에요."
     : "";
 
   renderQuote();
@@ -494,15 +538,41 @@ async function renderHome() {
     }
 
     const card = document.createElement("button");
-    card.className = "subject-card";
-    card.innerHTML =
-      '<div class="info"><strong>' + escapeHtml(subject.name) + "</strong><small>" +
-      escapeHtml(summary) + '</small></div><span class="secondary go-btn">단원별로 보기</span>';
+    card.className = "tool";
+    card.innerHTML = subjectIcon(subject) +
+      '<span class="tool-main"><span class="tool-name">' + escapeHtml(subject.name) + "</span>" +
+      '<span class="tool-desc">' + escapeHtml(summary) + "</span></span>" +
+      '<span class="tool-arrow" aria-hidden="true">›</span>';
     card.addEventListener("click", () => openSubject(subject));
     readyList.appendChild(card);
   }
 
+  // 모든 과목을 합친 현황: 공부 도구 칸과 '추천 이유'에 써요.
+  const info = { due: 0, wrong: 0, seen: 0, soon: 0, weakest: null, flow: null };
+  const tomorrow = addDays(1);
+  for (const subject of ready) {
+    const qs = state.cache[subject.id];
+    if (!qs) continue;
+    const st = computeStats(subject, qs);
+    const dueNow = dueIds(subject.id).length;
+    info.due += dueNow;
+    info.soon += dueIdsBy(subject.id, tomorrow).length - dueNow;
+    info.wrong += getWrongIds(subject.id).length;
+    info.seen += st.seenTotal;
+    if (st.weak && (!info.weakest || st.weak.rate < info.weakest.unit.rate)) info.weakest = { subject, unit: st.weak };
+    if (st.flowCount && !info.flow) {
+      const seen = getSeen(subject.id);
+      const flows = qs.filter(isOrder);
+      info.flow = { subject, total: flows.length, solved: flows.filter((q) => seen[q.id] === 1).length };
+    }
+  }
+  state.homeInfo = info;
+
   if (entries.length) renderToday(entries);
+  renderTools(info, entries);
+
+  // 처음 온 사람 안내: 닫았거나 10문제 넘게 풀었으면 안 보여요.
+  $("guide-card").hidden = load("guideClosed", false) === true || info.seen >= 10;
 
   // 신뢰 카드
   $("about-text").textContent = state.config.about || "";
@@ -515,6 +585,88 @@ async function renderHome() {
   $("official-link").innerHTML = officialUrl
     ? '실제 기출문제는 <a href="' + escapeHtml(officialUrl) + '" target="_blank" rel="noopener">공식 게시판</a>에서 볼 수 있어요.'
     : "";
+}
+
+// 목록 줄 왼쪽의 작은 아이콘 칸. 선 아이콘 + 옅은 배경색 하나로, 줄마다 구별만 되게 해요.
+const ICONS = {
+  review: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/>',
+  wrong: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+  weak: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/>',
+  flow: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+};
+const iconHtml = (key, tone) =>
+  '<span class="row-icon tone-' + tone + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[key] + "</svg></span>";
+// 과목 아이콘: 첫 글자 한 자. 과목마다 색을 정해 두면 오늘의 학습·문제 화면에서도 같은 색으로 알아봐요.
+const SUBJECT_TONE = { korean: "blue", math: "green", english: "orange", history: "purple" };
+const subjectIcon = (subject) =>
+  '<span class="row-icon letter tone-' + (SUBJECT_TONE[subject.id] || "blue") + '" aria-hidden="true">' +
+  escapeHtml(subject.name.slice(0, 1)) + "</span>";
+
+// -------------------------------------------------------------
+// 공부 도구 4칸: 복습 · 오답노트 · 약점 지도 · 흐름 문제
+// 칸마다 '지금 상태'를 숫자로, '무슨 기능인지'를 한 줄로 보여줘요.
+// 지금 가장 해볼 만한 칸 하나에 '추천' 표시를 붙여요.
+// -------------------------------------------------------------
+function renderTools(info, entries) {
+  const tools = [];
+  tools.push({
+    key: "review", tone: "blue", name: "1·3·7일 복습",
+    stat: info.due ? "오늘 " + info.due + "문제" : info.soon ? "내일 " + info.soon + "문제" : "없음",
+    desc: "잊기 전에 다시 내줘요",
+    ready: info.due > 0,
+    go: () => startQuiz("reviewAll"),
+  });
+  tools.push({
+    key: "wrong", tone: "red", name: "오답노트",
+    stat: info.wrong ? info.wrong + "문제" : "비어 있음",
+    desc: "맞히면 자동으로 빠져요",
+    ready: info.wrong > 0,
+    go: () => startQuiz("wrongAll"),
+  });
+  const weak = info.weakest;
+  tools.push({
+    key: "weak", tone: "orange", name: "약점 지도",
+    stat: weak ? weak.unit.rate + "%" : "기록 없음",
+    quiet: !weak,
+    desc: weak ? "가장 약한 단원: " + weak.subject.name + " " + weak.unit.name : "단원별 정답률을 보여줘요",
+    ready: true,
+    go: () => {
+      if (weak) { state.subject = weak.subject; startQuiz("unit", weak.unit.name); }
+      else openSubject((entries[0] || {}).subject || readySubjects()[0]);
+    },
+  });
+  if (info.flow) {
+    tools.push({
+      key: "flow", tone: "purple", name: "사건 순서 맞히기",
+      stat: info.flow.solved + "/" + info.flow.total,
+      desc: info.flow.subject.name + " 사건 4개를 순서대로",
+      ready: true,
+      go: () => { state.subject = info.flow.subject; startQuiz("flow"); },
+    });
+  }
+
+  // 추천 순서: 밀린 복습 → 오답노트 → 약점 단원 → 흐름 문제. 처음 온 사람에겐 붙이지 않아요(오늘의 학습이 먼저).
+  let pick = null;
+  if (info.seen > 0) {
+    pick = info.due ? "review" : info.wrong ? "wrong" : weak ? "weak" : info.flow && info.flow.solved < info.flow.total ? "flow" : null;
+  }
+
+  const box = $("tools");
+  box.innerHTML = "";
+  tools.forEach((t) => {
+    const btn = document.createElement("button");
+    btn.className = "tool" + (t.ready ? "" : " empty") + (t.key === pick ? " pick" : "");
+    btn.disabled = !t.ready;
+    btn.innerHTML = iconHtml(t.key, t.tone) +
+      '<span class="tool-main"><span class="tool-name">' + escapeHtml(t.name) +
+      (t.key === pick ? '<span class="tool-pick">추천</span>' : "") + "</span>" +
+      '<span class="tool-desc">' + escapeHtml(t.desc) + "</span></span>" +
+      '<span class="tool-stat' + (t.quiet ? " quiet" : "") + '">' + escapeHtml(t.stat) + "</span>" +
+      '<span class="tool-arrow" aria-hidden="true">›</span>';
+    btn.addEventListener("click", t.go);
+    box.appendChild(btn);
+  });
 }
 
 // -------------------------------------------------------------
@@ -530,7 +682,7 @@ async function openSubject(subject) {
   }
   const st = computeStats(subject, questions);
 
-  $("subject-title").textContent = subject.name;
+  $("subject-title").innerHTML = subjectIcon(subject) + "<span>" + escapeHtml(subject.name) + "</span>";
   $("ov-seen").textContent = st.seenTotal + "/" + st.total;
   $("ov-rate").textContent = st.seenTotal ? st.rate + "%" : "-";
   const wrongCount = getWrongIds(subject.id).length;
@@ -551,7 +703,8 @@ async function openSubject(subject) {
   // 약점 안내 문장. 상황에 따라 세 가지로 말해요.
   const weakBox = $("weak-box");
   weakBox.classList.toggle("has-weak", Boolean(st.weak));
-  weakBox.hidden = st.seenTotal === 0;
+  // 약한 단원은 단원 카드의 '가장 약함' 표시로 충분해요. 상자는 아직 약점을 못 찾았을 때만 안내로 보여요.
+  weakBox.hidden = st.seenTotal === 0 || Boolean(st.weak);
   if (st.weak) {
     weakBox.innerHTML =
       "지금 가장 약한 단원은 <strong>" + escapeHtml(st.weak.name) + "</strong>이에요. " +
@@ -566,7 +719,7 @@ async function openSubject(subject) {
   // 흐름 문제 카드: 이 사이트만의 특징이라 단원 목록보다 위에 따로 보여줘요.
   const flowBtn = $("flow-card");
   flowBtn.hidden = st.flowCount === 0;
-  $("flow-count").textContent = "흐름 문제 " + st.flowCount + "개";
+  $("flow-count").textContent = st.flowCount + "문제";
 
   // 단원 카드: 카드 전체가 버튼. 정답률 막대 색으로 한눈에 상태를 보여줘요.
   const list = $("unit-list");
@@ -576,11 +729,12 @@ async function openSubject(subject) {
     const card = document.createElement("button");
     card.className = "unit-card" + (st.weak && st.weak.name === u.name ? " weak" : "");
     card.innerHTML =
-      '<div class="unit-head"><span class="unit-name">' + escapeHtml(u.name) + "</span>" +
+      '<div class="unit-head"><span class="unit-name">' + escapeHtml(u.name) +
+      (st.weak && st.weak.name === u.name ? '<span class="weak-tag">가장 약함</span>' : "") + "</span>" +
       '<span class="unit-rate">' + (u.seen ? u.rate + "%" : "시작 전") + "</span></div>" +
       '<p class="unit-range">' + escapeHtml(u.range || "") + "</p>" +
       '<div class="unit-bar"><div class="' + level + '" style="width:' + (u.seen ? Math.max(u.rate, 4) : 0) + '%"></div></div>' +
-      '<div class="unit-foot"><span>' + u.seen + "/" + u.total + '문제 풀이</span><span class="go">풀기 ›</span></div>';
+      '<p class="unit-foot">' + u.seen + "/" + u.total + "문제 풀이</p>";
     card.addEventListener("click", () => startQuiz("unit", u.name));
     list.appendChild(card);
   });
@@ -599,6 +753,7 @@ async function openSubject(subject) {
 async function startQuiz(mode, unit) {
   if (mode === "today") return startToday();
   if (mode === "again") return startRound("again", null, shuffle(state.lastWrong || []), QUESTIONS_PER_ROUND);
+  if (mode === "reviewAll" || mode === "wrongAll") return startMixed(mode);
   const subject = state.subject;
   let all;
   try {
@@ -634,6 +789,21 @@ async function startQuiz(mode, unit) {
   }
 
   startRound(mode, unit, pool.map((q) => tagQuestion(q, subject)), limit);
+}
+
+// 모든 과목의 복습 / 오답노트를 한 판으로. 홈의 공부 도구 칸에서 눌러요.
+async function startMixed(mode) {
+  const pool = [];
+  try {
+    for (const s of readySubjects()) {
+      const ids = mode === "reviewAll" ? dueIds(s.id) : getWrongIds(s.id);
+      if (!ids.length) continue;
+      (await loadQuestions(s)).filter((q) => ids.includes(q.id)).forEach((q) => pool.push(tagQuestion(q, s)));
+    }
+  } catch (e) {
+    return renderHome();
+  }
+  startRound(mode, null, shuffle(pool), mode === "reviewAll" ? REVIEW_PER_ROUND : QUESTIONS_PER_ROUND);
 }
 
 // 문제에 '어느 과목 문제인지' 표시를 붙여요(원본은 건드리지 않고 복사본에).
@@ -705,7 +875,7 @@ function renderQuestion() {
   // 진행 바: '얼마나 남았는지' 보이면 끝까지 풀 확률이 올라가요.
   $("progress-bar").style.width = (state.index / total) * 100 + "%";
   const label = MODE_LABEL[state.mode];
-  const subjectTag = state.mode === "today" || state.mode === "again" ? q._sname + " · " : "";
+  const subjectTag = isMixed(state.mode) ? q._sname + " · " : "";
   $("quiz-unit").textContent = (label && state.mode !== "all" ? label + " · " : "") + subjectTag + q.unit;
   $("quiz-question").textContent = q.question;
   $("quiz-feedback").hidden = true;
@@ -725,6 +895,7 @@ function renderQuestion() {
 
   const nextBtn = $("next-btn");
   nextBtn.disabled = true;
+  $("dont-know").hidden = false;
 
   if (isOrder(q)) renderOrder(q);
   else renderChoice(q);
@@ -838,6 +1009,7 @@ function recordResult(q, isCorrect) {
 
   // 오답노트: 틀리면 넣고, 어느 모드에서든 맞히면 빼요.
   let wrongIds = getWrongIds(subjectId);
+  const wasWrong = wrongIds.includes(q.id);
   if (isCorrect) {
     state.correctCount++;
     wrongIds = wrongIds.filter((id) => id !== q.id);
@@ -851,22 +1023,34 @@ function recordResult(q, isCorrect) {
   // - 틀리면: 처음부터 다시, 내일 복습
   // - 복습할 날에 맞히면: 다음 간격으로(1일 → 3일 → 7일), 세 번 다 맞히면 졸업
   // - 아직 복습할 날이 아닌데 맞힌 건 그대로 둬요. 너무 빨리 다시 본 건 기억력 확인이 아니니까요.
+  // 돌려주는 note: 해설 아래에 '기록이 어디로 갔는지' 한 줄로 보여줘요.
   const review = getReview(subjectId);
+  let note = "";
   if (!isCorrect) {
     review[q.id] = { step: 0, due: addDays(REVIEW_GAPS[0]) };
+    note = "오답노트에 담았어요. 내일 복습으로 다시 나와요.";
   } else if (review[q.id] && review[q.id].due <= todayKey()) {
     const step = review[q.id].step + 1;
-    if (step >= REVIEW_GAPS.length) delete review[q.id];
-    else review[q.id] = { step, due: addDays(REVIEW_GAPS[step]) };
+    if (step >= REVIEW_GAPS.length) {
+      delete review[q.id];
+      note = "복습 3번을 모두 통과해서 복습 목록에서 뺐어요.";
+    } else {
+      review[q.id] = { step, due: addDays(REVIEW_GAPS[step]) };
+      note = "복습 " + step + "번째 통과. 다음 복습은 " + REVIEW_GAPS[step] + "일 뒤예요.";
+    }
+  } else if (wasWrong) {
+    note = "맞혀서 오답노트에서 뺐어요.";
   }
   setReview(subjectId, review);
+  return note;
 }
 
 // 해설 보여주기 + 다음 버튼 열기 (두 문제 종류 공통)
-function showFeedback(q, isCorrect, extra) {
+function showFeedback(q, isCorrect, extra, note, gaveUp) {
+  $("dont-know").hidden = true;
   const title = $("feedback-title");
-  title.textContent = isCorrect ? "정답이에요" : "아쉬워요";
-  title.className = "feedback-title " + (isCorrect ? "good" : "bad");
+  title.textContent = isCorrect ? "정답이에요" : gaveUp ? "정답을 확인해요" : "아쉬워요";
+  title.className = "feedback-title " + (isCorrect ? "good" : gaveUp ? "" : "bad");
   // 1) 흐름 문제를 틀렸으면 정답 순서를 번호 목록으로
   const orderBox = $("feedback-order-box");
   const showOrder = isOrder(q) && !isCorrect;
@@ -898,6 +1082,10 @@ function showFeedback(q, isCorrect, extra) {
     }
     tip.innerHTML = '<p class="feedback-label">💡 ' + escapeHtml(label) + "</p>" + inner;
   }
+  const noteEl = $("feedback-note");
+  noteEl.textContent = note || "";
+  noteEl.hidden = !note;
+  noteEl.className = "feedback-note " + (isCorrect ? "good" : "bad");
   $("quiz-feedback").hidden = false;
 
   const last = state.index === state.questions.length - 1;
@@ -923,8 +1111,7 @@ function answerChoice(clicked, q) {
   });
   if (!isCorrect) clicked.classList.add("wrong");
 
-  recordResult(q, isCorrect);
-  showFeedback(q, isCorrect);
+  showFeedback(q, isCorrect, null, recordResult(q, isCorrect));
 }
 
 // 흐름 문제: '정답 확인'을 눌렀을 때
@@ -943,9 +1130,26 @@ function checkOrder() {
   $("order-pool").hidden = true;
   $("order-hint").hidden = true;
 
-  recordResult(q, isCorrect);
-  // 틀렸으면 정답 순서를 먼저 한 줄로 보여 주고, 빈 줄 뒤에 '왜' 해설을 이어 붙여요.
-  showFeedback(q, isCorrect);
+  // 틀렸으면 정답 순서를 먼저 번호 목록으로 보여 주고, 그 아래에 '왜' 해설을 이어 붙여요.
+  showFeedback(q, isCorrect, null, recordResult(q, isCorrect));
+}
+
+// 모르겠어요: 틀린 것과 똑같이 기록해요(오답노트 + 내일 복습). 정답만 보여주고 넘어가요.
+function dontKnow() {
+  const q = state.questions[state.index];
+  if (state.answered) return;
+  state.answered = true;
+  if (isOrder(q)) {
+    drawOrderSlots(q);
+    $("order-pool").hidden = true;
+    $("order-hint").hidden = true;
+  } else {
+    document.querySelectorAll("#quiz-choices .choice").forEach((btn) => {
+      btn.disabled = true;
+      btn.classList.add(btn.dataset.correct === "true" ? "correct" : "dim");
+    });
+  }
+  showFeedback(q, false, null, recordResult(q, false), true);
 }
 
 function next() {
@@ -973,22 +1177,23 @@ function renderResult() {
 
   const label = state.mode === "unit" ? state.unit : MODE_LABEL[state.mode];
   // 여러 과목이 섞인 판이면 과목 이름 대신 '오늘의 학습'만 보여줘요.
-  const mixed = state.mode === "today" || state.mode === "again";
+  const mixed = isMixed(state.mode);
   $("result-subject").textContent = mixed ? label : state.subject.name + " · " + label;
   $("result-score").innerHTML = score + "<small> / " + total + "</small>";
 
   const rate = score / total;
   $("result-message").textContent =
-    state.mode === "review" && rate === 1 ? "오늘 복습 끝! 다음 복습 날짜에 다시 알려드릴게요." :
+    (state.mode === "review" || state.mode === "reviewAll") && rate === 1 ? "오늘 복습 끝! 다음 복습 날짜에 다시 알려드릴게요." :
     rate === 1 ? "전부 맞혔어요! 이 범위는 자신 있어도 돼요." :
-    rate >= 0.6 ? "좋아요. 틀린 문제는 내일 복습 목록에 자동으로 올라가요." :
-    "괜찮아요. 틀린 문제는 내일 복습 목록에 자동으로 올라가요.";
+    rate >= 0.6 ? "좋아요. 다시 볼 문제는 내일 복습에 자동으로 올라가요." :
+    "괜찮아요. 다시 볼 문제는 내일 복습에 자동으로 올라가요.";
 
   // 틀린 문제 목록: 처음엔 3개만 보여주고, 나머지는 '모두 보기'로 펼쳐요.
   // 길게 늘어지면 아래 버튼과 응원 칸이 묻히고, 다 보고 싶은 사람은 한 번만 누르면 되니까요.
   state.lastWrong = state.roundWrong.slice();
   state.wrongOpen = false;
   drawResultWrong();
+  drawSchedule();
   $("result-back-btn").textContent = mixed ? "홈으로" : "단원 보기";
 
   // 오늘 목표 진행: 한 판이 끝날 때마다 "오늘 얼마나 왔는지" 보여줘요.
@@ -1009,6 +1214,9 @@ function renderResult() {
     // 방금 틀린 문제만 바로 다시. (오늘의 학습처럼 과목이 섞여 있어도 돼요)
     retry.textContent = "틀린 문제 다시 풀기";
     retry.onclick = () => startQuiz("again");
+  } else if (state.mode === "reviewAll" || state.mode === "wrongAll") {
+    retry.textContent = "오늘의 학습으로";
+    retry.onclick = renderHome;
   } else if (mixed) {
     retry.textContent = "홈에서 계속";
     retry.onclick = renderHome;
@@ -1027,6 +1235,26 @@ function renderResult() {
   showScreen("result");
 }
 
+// 틀린 문제의 복습 날짜: 1일 뒤 → (그로부터) 3일 뒤 → (그로부터) 7일 뒤.
+function drawSchedule() {
+  const n = state.roundWrong.length;
+  $("result-schedule").hidden = n === 0;
+  if (!n) return;
+  // '모르겠어요'로 넘긴 문제도 들어가서 '틀린'이 아니라 '다시 볼'이라고 불러요.
+  $("schedule-title").textContent = "다시 볼 " + n + "문제의 복습 날짜";
+  // 날짜 3개를 한 줄로. 장식 없이 날짜만 보여줘요.
+  const fmt = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.getMonth() + 1 + "월 " + d.getDate() + "일";
+  };
+  let day = 0;
+  $("schedule-steps").innerHTML = REVIEW_GAPS.map((gap, i) => {
+    day += gap;
+    return "<li><small>" + (i + 1) + "차 복습</small><strong>" + fmt(day) + "</strong></li>";
+  }).join("");
+}
+
 const WRONG_PREVIEW = 3;
 function drawResultWrong() {
   const list = state.roundWrong;
@@ -1041,7 +1269,7 @@ function drawResultWrong() {
   $("result-wrong").hidden = list.length === 0;
   const more = $("result-wrong-more");
   more.hidden = list.length <= WRONG_PREVIEW;
-  more.textContent = state.wrongOpen ? "접기" : "틀린 문제 모두 보기 (" + list.length + ")";
+  more.textContent = state.wrongOpen ? "접기" : "모두 보기 (" + list.length + ")";
 }
 
 // -------------------------------------------------------------
@@ -1173,7 +1401,7 @@ async function init() {
     else console.warn("화면에 없는 요소:", id);
   };
   on("next-btn", "click", next);
-  const backFromRound = () => (state.mode === "today" || state.mode === "again" ? renderHome() : openSubject(state.subject));
+  const backFromRound = () => (isMixed(state.mode) ? renderHome() : openSubject(state.subject));
   on("quit-btn", "click", backFromRound);
   on("result-home-btn", "click", renderHome);
   on("result-wrong-more", "click", () => {
@@ -1187,6 +1415,11 @@ async function init() {
   on("subject-wrong-btn", "click", () => startQuiz("wrong"));
   on("flow-card", "click", () => startQuiz("flow"));
   on("support-btn", "click", onSupportClick);
+  on("dont-know", "click", dontKnow);
+  on("guide-close", "click", () => {
+    save("guideClosed", true);
+    $("guide-card").hidden = true;
+  });
 
   // 일부 컴퓨터 브라우저는 숨긴 날짜칸을 눌러도 달력이 안 열려요.
   // 그래서 직접 달력을 열어달라고 요청해요(지원하는 브라우저에서만).
