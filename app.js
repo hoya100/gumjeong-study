@@ -413,7 +413,7 @@ function renderToday(entries) {
     };
     const isWeak = (p) => p.st.weak && p.unit.name === p.st.weak.name;
     const unitLabel = (p) => (multi ? p.subject.name + " " : "") + p.unit.name;
-    row("복습", "", plan.reviewParts.map((p) => ({ count: p.count, label: p.subject.name + " " + p.count })));
+    row("복습", " review", plan.reviewParts.map((p) => ({ count: p.count, label: p.subject.name + " " + p.count })));
     row("약점", " weak", plan.newParts.filter(isWeak).map((p) => ({ count: p.count, label: unitLabel(p) })));
     row("새 문제", "", plan.newParts.filter((p) => !isWeak(p)).map((p) => ({ count: p.count, label: unitLabel(p) })));
     if (!items.length) items.push("<li>고른 과목의 문제를 모두 한 번씩 풀었어요! 과목을 눌러 전체 범위로 다시 다져보세요.</li>");
@@ -532,7 +532,7 @@ async function renderHome() {
 
     const card = document.createElement("button");
     card.className = "tool";
-    card.innerHTML =
+    card.innerHTML = subjectIcon(subject) +
       '<span class="tool-main"><span class="tool-name">' + escapeHtml(subject.name) + "</span>" +
       '<span class="tool-desc">' + escapeHtml(summary) + "</span></span>" +
       '<span class="tool-arrow" aria-hidden="true">›</span>';
@@ -580,6 +580,22 @@ async function renderHome() {
     : "";
 }
 
+// 목록 줄 왼쪽의 작은 아이콘 칸. 선 아이콘 + 옅은 배경색 하나로, 줄마다 구별만 되게 해요.
+const ICONS = {
+  review: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/>',
+  wrong: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+  weak: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/>',
+  flow: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+};
+const iconHtml = (key, tone) =>
+  '<span class="row-icon tone-' + tone + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[key] + "</svg></span>";
+// 과목 아이콘: 첫 글자 한 자. 과목마다 색을 정해 두면 오늘의 학습·문제 화면에서도 같은 색으로 알아봐요.
+const SUBJECT_TONE = { korean: "blue", math: "green", english: "orange", history: "purple" };
+const subjectIcon = (subject) =>
+  '<span class="row-icon letter tone-' + (SUBJECT_TONE[subject.id] || "blue") + '" aria-hidden="true">' +
+  escapeHtml(subject.name.slice(0, 1)) + "</span>";
+
 // -------------------------------------------------------------
 // 공부 도구 4칸: 복습 · 오답노트 · 약점 지도 · 흐름 문제
 // 칸마다 '지금 상태'를 숫자로, '무슨 기능인지'를 한 줄로 보여줘요.
@@ -588,14 +604,14 @@ async function renderHome() {
 function renderTools(info, entries) {
   const tools = [];
   tools.push({
-    key: "review", name: "1·3·7일 복습",
+    key: "review", tone: "blue", name: "1·3·7일 복습",
     stat: info.due ? "오늘 " + info.due + "문제" : info.soon ? "내일 " + info.soon + "문제" : "없음",
-    desc: "틀린 문제를 1일, 3일, 7일 뒤에 다시",
+    desc: "틀린 문제를 잊기 전에 다시 내줘요",
     ready: info.due > 0,
     go: () => startQuiz("reviewAll"),
   });
   tools.push({
-    key: "wrong", name: "오답노트",
+    key: "wrong", tone: "red", name: "오답노트",
     stat: info.wrong ? info.wrong + "문제" : "비어 있음",
     desc: "맞히면 자동으로 빠져요",
     ready: info.wrong > 0,
@@ -603,7 +619,7 @@ function renderTools(info, entries) {
   });
   const weak = info.weakest;
   tools.push({
-    key: "weak", name: "약점 지도",
+    key: "weak", tone: "orange", name: "약점 지도",
     stat: weak ? weak.unit.rate + "%" : "",
     desc: weak ? "가장 약한 단원: " + weak.subject.name + " " + weak.unit.name : "단원별 정답률을 보여줘요",
     ready: true,
@@ -614,7 +630,7 @@ function renderTools(info, entries) {
   });
   if (info.flow) {
     tools.push({
-      key: "flow", name: "사건 순서 맞히기",
+      key: "flow", tone: "purple", name: "사건 순서 맞히기",
       stat: info.flow.solved + "/" + info.flow.total,
       desc: info.flow.subject.name + " 사건 4개를 순서대로",
       ready: true,
@@ -634,7 +650,7 @@ function renderTools(info, entries) {
     const btn = document.createElement("button");
     btn.className = "tool" + (t.ready ? "" : " empty") + (t.key === pick ? " pick" : "");
     btn.disabled = !t.ready;
-    btn.innerHTML =
+    btn.innerHTML = iconHtml(t.key, t.tone) +
       '<span class="tool-main"><span class="tool-name">' + escapeHtml(t.name) +
       (t.key === pick ? '<span class="tool-pick">추천</span>' : "") + "</span>" +
       '<span class="tool-desc">' + escapeHtml(t.desc) + "</span></span>" +
@@ -658,7 +674,7 @@ async function openSubject(subject) {
   }
   const st = computeStats(subject, questions);
 
-  $("subject-title").textContent = subject.name;
+  $("subject-title").innerHTML = subjectIcon(subject) + "<span>" + escapeHtml(subject.name) + "</span>";
   $("ov-seen").textContent = st.seenTotal + "/" + st.total;
   $("ov-rate").textContent = st.seenTotal ? st.rate + "%" : "-";
   const wrongCount = getWrongIds(subject.id).length;

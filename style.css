@@ -544,3 +544,49 @@ details[open] summary { margin-bottom: 4px; }
 .today-plan strong { color: var(--ink); font-weight: 700; margin-right: 8px; }
 .plan-detail { color: var(--muted); font-size: 14px; }
 .today-foot .text-btn { margin-left: auto; }
+
+/* =============================================================
+   v22: 색 강조 — 넘치지도 모자라지도 않게
+   - 목록 줄마다 왼쪽에 옅은 색 아이콘 칸 하나(배경은 옅게, 선만 진하게)
+   - 과목마다 색 하나: 국어 파랑 · 수학 초록 · 영어 주황 · 한국사 보라
+   - 진한 강조는 '지금 할 것'(파란 버튼, 추천 숫자)에만
+   ============================================================= */
+:root {
+  --orange: #e8890c; --orange-soft: #fff3e0;
+  --purple: #7c5cff; --purple-soft: #f0ecff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --orange: #ffb547; --orange-soft: #3a2a12;
+    --purple: #a58bff; --purple-soft: #2a2347;
+  }
+}
+.row-icon {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.row-icon svg { width: 20px; height: 20px; }
+.row-icon.letter { font-size: 15px; font-weight: 700; }
+.tone-blue { background: var(--accent-soft); color: var(--accent); }
+.tone-green { background: var(--good-soft); color: var(--good); }
+.tone-red { background: var(--bad-soft); color: var(--bad); }
+.tone-orange { background: var(--orange-soft); color: var(--orange); }
+.tone-purple { background: var(--purple-soft); color: var(--purple); }
+.tool { gap: 14px; padding-left: 16px; }
+.tool:disabled .row-icon { opacity: 0.45; }
+
+/* 오늘의 학습: 종류 글자에 의미 색 (복습 파랑, 약점 빨강, 새 문제 회색) */
+.kind { font-weight: 700; }
+
+.today-plan .kind.review { color: var(--accent); }
+
+/* 오늘의 학습 카드: 위쪽에 얇은 파란 선으로 '주인공' 표시 */
+.today-card { box-shadow: inset 0 3px 0 var(--accent); }
+
+/* 결과: 첫 복습 날짜(내일)만 파랗게 */
+.schedule-steps li:first-child strong { color: var(--accent); }
+
+/* 과목 화면 흐름 문제 줄 */
+.flow-row { gap: 14px; padding-left: 16px; }
+.top-title { display: flex; align-items: center; gap: 10px; }
+.top-title .row-icon { width: 32px; height: 32px; font-size: 14px; }
