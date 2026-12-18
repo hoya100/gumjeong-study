@@ -382,7 +382,12 @@ function todayReason(plan, info) {
   }
   const weakPart = plan.newParts.find((p) => p.st.weak && p.unit.name === p.st.weak.name);
   if (weakPart) {
-    return weakPart.subject.name + " " + weakPart.unit.name + " 정답률이 " + weakPart.st.weak.rate + "%라서 이 단원을 넣었어요.";
+    // 몇 문제만 푼 단원에 '0%'를 들이밀면 기가 죽어요. 충분히 풀었을 때만 숫자를 보여줘요.
+    const w = weakPart.st.weak;
+    const name = weakPart.subject.name + " " + weakPart.unit.name;
+    return w.seen < 10
+      ? name + "은 아직 덜 익힌 단원이라 넣었어요."
+      : name + " 정답률이 " + w.rate + "%라서 이 단원을 넣었어요.";
   }
   if (info.seen === 0) return "내 시험 과목을 골고루 섞어서 내줘요.";
   return "덜 푼 단원부터 골고루 채웠어요.";
@@ -608,7 +613,7 @@ function renderTools(info, entries) {
   tools.push({
     key: "review", tone: "blue", name: "1·3·7일 복습",
     stat: info.due ? "오늘 " + info.due + "문제" : info.soon ? "내일 " + info.soon + "문제" : "없음",
-    desc: "틀린 문제를 잊기 전에 다시 내줘요",
+    desc: "잊기 전에 다시 내줘요",
     ready: info.due > 0,
     go: () => startQuiz("reviewAll"),
   });
