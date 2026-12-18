@@ -33,7 +33,7 @@ data/history.json   한국사 문제
 data/korean.json    국어 문제
 data/math.json      수학 문제
 data/english.json   영어 문제
-tools/              문제 만들기·검사 스크립트 (사이트 동작과 무관)
+tool/               문제 만들기·검사 스크립트 (사이트 동작과 무관)
 ```
 
 사이트를 고친 뒤에는 `index.html`의 `?v=` 숫자를 한 칸 올려요. 방문자 브라우저가 옛 파일 대신 새 파일을 받게 하는 장치예요.
