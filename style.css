@@ -442,3 +442,98 @@ details[open] summary { margin-bottom: 4px; }
 .feedback-tip li + li { margin-top: 2px; }
 .tip-steps { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
 .tip-arrow { display: block; color: var(--accent); font-size: 12px; margin: 1px 0 1px 4px; }
+
+/* =============================================================
+   v21: 학습 기능이 잘 보이게
+   - 오늘의 학습에 '추천 이유' 한 줄 + 줄마다 종류 표시
+   - 홈에 공부 도구 4칸(복습 · 오답노트 · 약점 지도 · 사건 순서)
+   - 처음 온 사람 안내, 풀이 뒤 기록 안내, 결과 화면 복습 날짜
+   색은 기존 4가지 의미(파랑=누를 것, 초록=정답, 빨강=오답/약점)를 그대로 써요.
+   ============================================================= */
+
+/* 오늘의 학습: 추천 이유 */
+.today-why { margin: 0 0 12px; font-size: 14px; color: var(--sub); line-height: 1.55; }
+.today-why:empty { display: none; }
+.today-plan li { align-items: baseline; }
+.today-plan li:not(.done-msg)::before { content: none; }
+.kind {
+  flex-shrink: 0; font-size: 11px; font-weight: 700; line-height: 1;
+  padding: 4px 7px; border-radius: 999px; position: relative; top: -1px;
+}
+.kind.review { color: var(--accent); background: var(--accent-soft); }
+.kind.weak { color: var(--bad); background: var(--bad-soft); }
+.kind.new { color: var(--sub); background: var(--bg); }
+
+/* 처음 온 사람 안내 */
+.guide-card { margin-bottom: 12px; border: 1px solid var(--line); }
+.guide-title { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.guide-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; font-size: 14px; color: var(--sub); }
+.guide-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.guide-steps strong { color: var(--ink); }
+.guide-num {
+  width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* 공부 도구 4칸: 폰에서 2칸씩 2줄 */
+.tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tool {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; min-height: 132px; text-align: left;
+  background: var(--card); color: var(--ink);
+  border: 2px solid transparent; border-radius: var(--radius);
+  padding: 14px 14px 12px;
+}
+@media (hover: hover) { .tool:not(:disabled):hover { border-color: var(--accent); } }
+.tool:active:not(:disabled) { transform: scale(0.98); }
+.tool.pick { border-color: var(--accent); }
+.tool.empty { cursor: default; }
+.tool.empty .tool-icon { filter: grayscale(1); opacity: 0.6; }
+.tool.empty .tool-stat { color: var(--muted); }
+.tool-top { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 4px; }
+.tool-icon { font-size: 20px; line-height: 1; }
+.tool-badge {
+  font-size: 11px; font-weight: 700; color: #fff; background: var(--accent);
+  padding: 3px 8px; border-radius: 999px;
+}
+.tool-name { font-size: 15px; font-weight: 700; }
+.tool-stat { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tool-desc { margin-top: 2px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+/* 과목 화면: 오답노트 카드 (복습 카드보다 한 단계 조용하게) */
+.wrong-card { background: var(--card); border: 1px solid var(--line); }
+.wrong-card .review-text strong { color: var(--ink); }
+.wrong-card .go-btn.secondary { background: var(--bg); }
+
+/* 약점 지도: 제목 옆 색 설명 + '가장 약함' 표시 */
+.map-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 12px; margin: 28px 0 10px; }
+.map-head .section-title { margin: 0; }
+.map-legend { margin: 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.map-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; }
+.map-legend i.low { background: var(--bad); }
+.map-legend i.mid { background: #f5a623; }
+.map-legend i.high { background: var(--good); }
+.weak-tag {
+  display: inline-block; margin-left: 8px; vertical-align: 2px;
+  font-size: 11px; font-weight: 700; color: #fff; background: var(--bad);
+  padding: 2px 7px; border-radius: 999px;
+}
+
+/* 풀이 뒤: 기록이 어디로 갔는지 */
+.feedback-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.feedback-note.bad { background: var(--bg); color: var(--sub); }
+.feedback-note.good { background: var(--good-soft); color: var(--ink); }
+
+/* 결과 화면: 복습 날짜 */
+.result-schedule { margin-top: 20px; text-align: left; }
+.schedule-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+.schedule-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.schedule-steps li {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: var(--accent-soft); border-radius: 12px; padding: 10px 4px;
+}
+.schedule-steps .step-no { font-size: 11px; font-weight: 700; color: var(--accent); }
+.schedule-steps strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.schedule-steps small { font-size: 12px; color: var(--muted); }
+.schedule-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }

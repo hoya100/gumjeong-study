@@ -29,10 +29,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- ?v=20 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
+  <!-- ?v=21 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -59,13 +59,27 @@
         <p id="quote-author" class="quote-author"></p>
       </div>
 
-      <!-- 오늘의 학습: 이 화면의 주인공. 들어오자마자 '오늘 할 것'이 보여야 고민 없이 시작해요. -->
+      <!-- 처음 온 사람용 안내: 이 사이트가 '문제만 주는 곳'이 아니라 복습·약점까지 챙겨준다는 걸 3줄로 알려줘요.
+           몇 문제 풀고 나면, 또는 '닫기'를 누르면 다시 안 보여요. -->
+      <div id="guide-card" class="card guide-card" hidden>
+        <p class="guide-title">이 사이트는 이렇게 공부해요</p>
+        <ol class="guide-steps">
+          <li><span class="guide-num">1</span><span><strong>오늘의 학습</strong>을 누르면 내 과목을 골고루 섞어서 10문제씩 내줘요.</span></li>
+          <li><span class="guide-num">2</span><span>틀린 문제는 <strong>오답노트</strong>에 모이고, <strong>1일·3일·7일 뒤</strong>에 다시 나와요.</span></li>
+          <li><span class="guide-num">3</span><span>단원마다 정답률을 재서 <strong>가장 약한 단원</strong>을 찾아 계획에 넣어줘요.</span></li>
+        </ol>
+        <button id="guide-close" class="text-btn">알겠어요, 닫기</button>
+      </div>
+
+      <!-- 오늘의 학습: 이 화면의 주인공. 들어오자마자 '오늘 할 것'이 보여야 고민 없이 시작해요.
+           '왜 이걸 하라는지' 한 줄(today-why)을 같이 보여줘야 추천을 믿고 눌러요. -->
       <div id="today-card" class="card today-card" hidden>
         <div class="today-head">
           <p class="today-title">오늘의 학습</p>
           <span id="today-count" class="today-count"></span>
         </div>
         <div class="unit-bar today-bar"><div id="today-bar"></div></div>
+        <p id="today-why" class="today-why"></p>
         <ul id="today-plan" class="today-plan"></ul>
         <button id="today-start" class="primary wide"></button>
         <div class="today-foot">
@@ -81,7 +95,11 @@
         </div>
       </div>
 
-      <h2 class="section-title">과목</h2>
+      <!-- 공부 도구: 복습·오답노트·약점 지도·흐름 문제를 홈에서 바로 보이게. 칸마다 '지금 상태'를 숫자로 보여줘요. -->
+      <h2 class="section-title">공부 도구</h2>
+      <div id="tools" class="tools"></div>
+
+      <h2 class="section-title">과목별로 풀기</h2>
       <div id="ready-list" class="ready-list"></div>
       <!-- 준비 중인 과목: 누를 수 없으니 칩 10개 대신 한 줄 글로. -->
       <p id="soon-list" class="soon-line"></p>
@@ -144,7 +162,10 @@
         <span class="flow-foot"><span id="flow-count"></span><span class="go">풀기 ›</span></span>
       </button>
 
-      <h2 class="section-title">단원별로 풀기</h2>
+      <div class="map-head">
+        <h2 class="section-title">단원별 풀기 · 약점 지도</h2>
+        <p class="map-legend"><i class="low"></i>60% 미만 <i class="mid"></i>60~79% <i class="high"></i>80% 이상</p>
+      </div>
       <div id="unit-list" class="unit-list"></div>
 
       <!-- 용어 설명: 궁금한 사람만 펼쳐 보게 접어둬요. -->
@@ -198,6 +219,8 @@
           <ol id="feedback-order" class="feedback-order"></ol>
         </div>
         <p id="feedback-text"></p>
+        <!-- 기록이 어디로 갔는지(오답노트 담김, 복습 단계) 한 줄로 알려줘요. 기능이 '보이게' 하는 장치예요. -->
+        <p id="feedback-note" class="feedback-note" hidden></p>
         <!-- 해설 끝의 '👉 흐름/구별' 한 줄을 눈에 띄는 요약 상자로 따로 보여줘요 -->
         <div id="feedback-tip" class="feedback-tip" hidden></div>
         <!-- 제보 링크 + 문제 번호. 폼에 번호가 자동으로 안 채워져도, 보고 적을 수 있게 같이 보여줘요. -->
@@ -242,6 +265,13 @@
         </p>
       </div>
 
+      <!-- 틀린 문제가 언제 다시 나오는지 날짜로 보여줘요. '1·3·7일 복습'이 실제로 돌아간다는 걸 느끼게요. -->
+      <div id="result-schedule" class="card result-schedule" hidden>
+        <p class="schedule-title" id="schedule-title"></p>
+        <ol id="schedule-steps" class="schedule-steps"></ol>
+        <p class="schedule-note">제때 맞히면 다음 칸으로, 세 번 다 맞히면 복습 끝. 다시 틀리면 처음부터예요.</p>
+      </div>
+
       <div id="result-wrong" class="result-wrong" hidden>
         <h2 class="section-title">이번에 틀린 문제</h2>
         <ul id="result-wrong-list"></ul>
@@ -263,6 +293,6 @@
     계속 그러면 Ctrl+Shift+R(맥은 Cmd+Shift+R)로 강력 새로고침해 주세요.
   </div>
 
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>
