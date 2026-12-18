@@ -408,14 +408,16 @@ function renderToday(entries) {
     const row = (kind, cls, parts) => {
       if (!parts.length) return;
       const total = parts.reduce((sum, p) => sum + p.count, 0);
-      items.push('<li><span class="kind' + cls + '">' + kind + "</span><span><strong>" + total + "문제</strong>" +
-        '<span class="plan-detail">' + parts.map((p) => escapeHtml(p.label)).join(" · ") + "</span></span></li>");
+      // 과목(단원)은 줄마다 하나씩: 한 줄에 몰아 쓰면 줄바꿈이 빽빽해져요.
+      items.push('<li><span class="kind' + cls + '">' + kind + '</span><span class="plan-body"><strong>' + total + "문제</strong>" +
+        parts.map((p) => '<span class="plan-detail">' + escapeHtml(p.label) + "</span>").join("") + "</span></li>");
     };
     const isWeak = (p) => p.st.weak && p.unit.name === p.st.weak.name;
     const unitLabel = (p) => (multi ? p.subject.name + " " : "") + p.unit.name;
-    row("복습", " review", plan.reviewParts.map((p) => ({ count: p.count, label: p.subject.name + " " + p.count })));
-    row("약점", " weak", plan.newParts.filter(isWeak).map((p) => ({ count: p.count, label: unitLabel(p) })));
-    row("새 문제", "", plan.newParts.filter((p) => !isWeak(p)).map((p) => ({ count: p.count, label: unitLabel(p) })));
+    row("복습", " review", plan.reviewParts.map((p) => ({ count: p.count, label: p.subject.name + " " + p.count + "문제" })));
+    const withCount = (p) => ({ count: p.count, label: unitLabel(p) + " " + p.count + "문제" });
+    row("약점", " weak", plan.newParts.filter(isWeak).map(withCount));
+    row("새 문제", "", plan.newParts.filter((p) => !isWeak(p)).map(withCount));
     if (!items.length) items.push("<li>고른 과목의 문제를 모두 한 번씩 풀었어요! 과목을 눌러 전체 범위로 다시 다져보세요.</li>");
   }
   $("today-plan").innerHTML = items.join("");
@@ -503,7 +505,7 @@ async function renderHome() {
 
   // 준비 중인 과목: 누를 수 없으니 버튼이 아니라 작은 글자 칩으로.
   $("soon-list").textContent = soon.length
-    ? soon.map((s) => s.name).join(" · ") + " 과목은 준비 중이에요."
+    ? "다른 과목도 준비 중이에요."
     : "";
 
   renderQuote();
@@ -620,7 +622,8 @@ function renderTools(info, entries) {
   const weak = info.weakest;
   tools.push({
     key: "weak", tone: "orange", name: "약점 지도",
-    stat: weak ? weak.unit.rate + "%" : "",
+    stat: weak ? weak.unit.rate + "%" : "기록 없음",
+    quiet: !weak,
     desc: weak ? "가장 약한 단원: " + weak.subject.name + " " + weak.unit.name : "단원별 정답률을 보여줘요",
     ready: true,
     go: () => {
@@ -654,7 +657,7 @@ function renderTools(info, entries) {
       '<span class="tool-main"><span class="tool-name">' + escapeHtml(t.name) +
       (t.key === pick ? '<span class="tool-pick">추천</span>' : "") + "</span>" +
       '<span class="tool-desc">' + escapeHtml(t.desc) + "</span></span>" +
-      '<span class="tool-stat">' + escapeHtml(t.stat) + "</span>" +
+      '<span class="tool-stat' + (t.quiet ? " quiet" : "") + '">' + escapeHtml(t.stat) + "</span>" +
       '<span class="tool-arrow" aria-hidden="true">›</span>';
     btn.addEventListener("click", t.go);
     box.appendChild(btn);
@@ -1177,8 +1180,8 @@ function renderResult() {
   $("result-message").textContent =
     (state.mode === "review" || state.mode === "reviewAll") && rate === 1 ? "오늘 복습 끝! 다음 복습 날짜에 다시 알려드릴게요." :
     rate === 1 ? "전부 맞혔어요! 이 범위는 자신 있어도 돼요." :
-    rate >= 0.6 ? "좋아요. 틀린 문제는 내일 복습 목록에 자동으로 올라가요." :
-    "괜찮아요. 틀린 문제는 내일 복습 목록에 자동으로 올라가요.";
+    rate >= 0.6 ? "좋아요. 다시 볼 문제는 내일 복습에 자동으로 올라가요." :
+    "괜찮아요. 다시 볼 문제는 내일 복습에 자동으로 올라가요.";
 
   // 틀린 문제 목록: 처음엔 3개만 보여주고, 나머지는 '모두 보기'로 펼쳐요.
   // 길게 늘어지면 아래 버튼과 응원 칸이 묻히고, 다 보고 싶은 사람은 한 번만 누르면 되니까요.
@@ -1232,7 +1235,8 @@ function drawSchedule() {
   const n = state.roundWrong.length;
   $("result-schedule").hidden = n === 0;
   if (!n) return;
-  $("schedule-title").textContent = "틀린 " + n + "문제는 이 날 다시 나와요";
+  // '모르겠어요'로 넘긴 문제도 들어가서 '틀린'이 아니라 '다시 볼'이라고 불러요.
+  $("schedule-title").textContent = "다시 볼 " + n + "문제의 복습 날짜";
   // 날짜 3개를 한 줄로. 장식 없이 날짜만 보여줘요.
   const fmt = (days) => {
     const d = new Date();
@@ -1242,7 +1246,7 @@ function drawSchedule() {
   let day = 0;
   $("schedule-steps").innerHTML = REVIEW_GAPS.map((gap, i) => {
     day += gap;
-    return "<li><strong>" + fmt(day) + "</strong><small>" + (i === 0 ? "내일" : "+" + gap + "일") + "</small></li>";
+    return "<li><small>" + (i + 1) + "차 복습</small><strong>" + fmt(day) + "</strong></li>";
   }).join("");
 }
 
@@ -1260,7 +1264,7 @@ function drawResultWrong() {
   $("result-wrong").hidden = list.length === 0;
   const more = $("result-wrong-more");
   more.hidden = list.length <= WRONG_PREVIEW;
-  more.textContent = state.wrongOpen ? "접기" : "틀린 문제 모두 보기 (" + list.length + ")";
+  more.textContent = state.wrongOpen ? "접기" : "모두 보기 (" + list.length + ")";
 }
 
 // -------------------------------------------------------------

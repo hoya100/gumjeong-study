@@ -29,10 +29,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- ?v=22 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
+  <!-- ?v=23 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -59,7 +59,7 @@
       <div id="guide-card" class="card guide-card" hidden>
         <p class="guide-title">이 사이트는 이렇게 공부해요</p>
         <ol class="guide-steps">
-          <li>오늘의 학습이 과목을 섞어 10문제씩 내줘요.</li>
+          <li>하루 목표(처음엔 20문제)를 10문제씩 나눠 풀어요. 과목은 골고루 섞여요.</li>
           <li>틀린 문제는 오답노트에 모이고 1·3·7일 뒤에 다시 나와요.</li>
           <li>단원별 정답률로 약한 단원을 찾아 계획에 넣어줘요.</li>
         </ol>
@@ -257,7 +257,21 @@
       <p id="result-message" class="result-message"></p>
       <p id="result-today" class="result-today"></p>
 
-      <!-- 응원 칸: 점수 바로 아래 한 줄. 틀린 문제를 안 보는 사람도 볼 수 있게 위로 올렸어요.
+
+      <!-- 틀린 문제가 언제 다시 나오는지 날짜로 보여줘요. '1·3·7일 복습'이 실제로 돌아간다는 걸 느끼게요. -->
+      <div id="result-schedule" class="result-schedule" hidden>
+        <p class="schedule-title" id="schedule-title"></p>
+        <ol id="schedule-steps" class="schedule-steps"></ol>
+        <p class="schedule-note">제때 맞히면 다음 복습으로 넘어가고, 세 번 모두 맞히면 끝나요.</p>
+      </div>
+
+      <div id="result-wrong" class="result-wrong" hidden>
+        <h2 class="section-title">이번에 다시 볼 문제</h2>
+        <ul id="result-wrong-list"></ul>
+        <button id="result-wrong-more" class="text-btn more-btn" hidden></button>
+      </div>
+
+      <!-- 응원 칸: 공부 흐름(점수 → 복습 날짜 → 다시 볼 문제)을 끊지 않게 맨 아래에 둬요.
            - 실제 후원 주소(donateUrl)가 있으면: 그 주소로 가는 링크
            - 없고 supportMode가 "intent"면: '수요 검증' 버튼. 누르면 아직 준비 중이라고 솔직하게 알리고,
              몇 명이 '돈을 낼 마음'이 있었는지 익명으로 하루 한 번만 세요. -->
@@ -268,19 +282,6 @@
           고마워요! 후원 기능은 아직 준비 중이라 돈은 받지 않아요.
           눌러주신 마음은 이름 없이 '응원 1'로만 세어 둘게요.
         </p>
-      </div>
-
-      <!-- 틀린 문제가 언제 다시 나오는지 날짜로 보여줘요. '1·3·7일 복습'이 실제로 돌아간다는 걸 느끼게요. -->
-      <div id="result-schedule" class="result-schedule" hidden>
-        <p class="schedule-title" id="schedule-title"></p>
-        <ol id="schedule-steps" class="schedule-steps"></ol>
-        <p class="schedule-note">세 번 모두 맞히면 복습이 끝나요.</p>
-      </div>
-
-      <div id="result-wrong" class="result-wrong" hidden>
-        <h2 class="section-title">이번에 틀린 문제</h2>
-        <ul id="result-wrong-list"></ul>
-        <button id="result-wrong-more" class="text-btn more-btn" hidden></button>
       </div>
     </div>
 
@@ -298,6 +299,6 @@
     계속 그러면 Ctrl+Shift+R(맥은 Cmd+Shift+R)로 강력 새로고침해 주세요.
   </div>
 
-  <script src="app.js?v=22"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

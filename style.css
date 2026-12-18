@@ -590,3 +590,14 @@ details[open] summary { margin-bottom: 4px; }
 .flow-row { gap: 14px; padding-left: 16px; }
 .top-title { display: flex; align-items: center; gap: 10px; }
 .top-title .row-icon { width: 32px; height: 32px; font-size: 14px; }
+
+/* v23: 검수 반영 */
+.tool:disabled .row-icon { opacity: 1; }          /* 비어 있어도 아이콘 색은 다른 줄과 같은 진하기 */
+.today-plan li { align-items: flex-start; }
+.today-plan .kind { line-height: 1.6; padding-top: 1px; }
+.plan-body { display: flex; flex-direction: column; }
+.plan-detail { color: var(--sub); font-size: 14px; line-height: 1.55; }
+.schedule-steps li { gap: 2px; }
+.schedule-steps small { order: -1; }
+.donate-line { margin: 28px 0 0; text-align: center; }
+.tool-stat.quiet { color: var(--muted); font-weight: 500; }
