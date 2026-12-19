@@ -157,6 +157,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ---------- 홈: 머리줄 ---------- */
 .home-top { display: flex; justify-content: space-between; align-items: center; padding: 24px 0 16px; }
 .home-top .eyebrow { font-size: 15px; color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; width: 24px; height: 24px; flex: none; }
 .home-top-right { display: flex; align-items: center; gap: 12px; }
 .theme-btn { width: 36px; height: 36px; }
 /* D-day: 글자만. 누르면 투명하게 겹친 날짜 입력칸이 달력을 열어요. */
