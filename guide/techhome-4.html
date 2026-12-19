@@ -24,7 +24,25 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") === '"light"' ? "light" : "dark"; }
     catch (e) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="../style.css?v=32">
+  <!-- 방문 통계(구글 애널리틱스 GA4). 어느 경로로 들어왔는지 보려고 써요.
+       주인 모드(?me=1로 켠 기기)에서는 아예 불러오지 않아요. -->
+  <script>
+    (function () {
+      try {
+        var me = new URLSearchParams(location.search).get("me");
+        if (me === "1" || (me !== "0" && localStorage.getItem("noTrack") === "true")) return;
+      } catch (e) {}
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=G-2323NZYYR1";
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", "G-2323NZYYR1");
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css?v=33">
 </head>
 <body>
   <div class="wrap guide">
