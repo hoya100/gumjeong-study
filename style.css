@@ -478,14 +478,6 @@ details[open] summary { margin-bottom: 4px; }
 .result-wrong li .tag { display: inline; margin: 0 8px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .more-btn { display: block; margin: 12px auto 0; }
 
-/* 응원: 공부 흐름 맨 아래, 글자 링크 하나로 조용하게 */
-.donate-line { margin: 32px 0 0; text-align: center; }
-.support-pill {
-  border: none; background: none; padding: 8px 0;
-  font-size: 13px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px;
-}
-.support-thanks { margin: 0; font-size: 13px; color: var(--sub); }
-
 /* ---------- 오류 안내 ---------- */
 .error-banner {
   position: fixed; left: 16px; right: 16px; top: 16px; z-index: 10;
