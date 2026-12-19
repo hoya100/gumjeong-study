@@ -19,6 +19,7 @@ OUT = ROOT / "guide"
 
 config = json.loads((ROOT / "data/config.json").read_text(encoding="utf-8"))
 SITE = config["siteName"]
+READY = [s for s in config["subjects"] if s.get("file")]
 VERSION = re.search(r"style\.css\?v=(\d+)", (ROOT / "index.html").read_text(encoding="utf-8")).group(1)
 
 INTRO = {
@@ -79,7 +80,19 @@ def item_html(q):
     )
 
 
-def page(title, description, path, body):
+def tabs_html(current):
+    """과목 탭: 어느 과목을 보고 있는지 위에서 바로 알고, 다른 과목으로 한 번에 가게 해요."""
+    items = []
+    for sub in READY:
+        cur = ' aria-current="page"' if sub["id"] == current else ""
+        items.append('<a href="' + sub["id"] + '.html"' + cur + ">" + e(sub["name"]) + "</a>")
+    return '    <nav class="g-tabs" aria-label="과목">' + "".join(items) + "</nav>\n"
+
+
+CHEVRON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
+
+
+def page(title, description, path, body, current=None):
     url = BASE_URL + path
     return f"""<!DOCTYPE html>
 <!-- © 2026 {e(SITE)}. All rights reserved.
@@ -115,7 +128,7 @@ def page(title, description, path, body):
       <a class="eyebrow g-home" href="../">{e(SITE)}</a>
       <a class="g-quiz-link" href="../">퀴즈 풀기</a>
     </header>
-{body}
+{tabs_html(current)}{body}
     <footer class="about">
       <p class="about-short">{e(config["aboutShort"])}</p>
       <p class="about-meta">이 사이트의 문제, 해설, 디자인, 코드를 허락 없이 복제·재배포하거나 상업적으로 이용하는 것, AI 학습용으로 수집하는 것을 금지해요. 공부하려고 읽고, 링크를 공유하거나 출처를 밝혀 인용하는 건 환영이에요.</p>
@@ -138,26 +151,31 @@ def group_units(subject, questions):
     return by_unit
 
 
-def subject_page(subject, questions, others):
+def subject_page(subject, questions):
     """과목 페이지: 단원 목차만. 내용은 단원 페이지로 나눠서 한 장이 너무 길지 않게 해요."""
     by_unit = group_units(subject, questions)
-    toc = "".join(
-        '<li><a href="' + unit_file(subject, i) + '"><span class="g-list-name">' + e(u["name"]) + "</span>"
-        '<span class="g-list-desc">' + e(u.get("range", "")) + " · " + str(len(by_unit.get(u["name"], []))) + "개</span></a></li>"
+    rows = "".join(
+        '<li><a href="' + unit_file(subject, i) + '">'
+        '<span class="g-unit-no">' + str(i + 1) + "</span>"
+        '<span class="g-unit-main"><span class="g-unit-name">' + e(u["name"]) + "</span>"
+        '<span class="g-unit-range">' + e(u.get("range", "")) + "</span></span>"
+        '<span class="g-unit-count">' + str(len(by_unit.get(u["name"], []))) + "</span>"
+        '<span class="tool-arrow">' + CHEVRON + "</span></a></li>"
         for i, u in enumerate(subject["units"])
     )
-    other_links = " · ".join('<a href="' + s["id"] + '.html">' + e(s["name"]) + "</a>" for s in others)
     title = "검정고시 " + subject["name"] + " 개념 정리"
     body = (
         "    <main>\n"
         '      <h1 class="g-title">' + e(title) + "</h1>\n"
         '      <p class="g-lead">' + e(INTRO.get(subject["id"], "")) + "</p>\n"
-        '      <ul class="g-list">' + toc + "</ul>\n"
-        '      <p class="g-more">다른 과목: ' + other_links + "</p>\n"
+        '      <ol class="g-units">'
+        '<li class="g-units-head" aria-hidden="true"><span></span><span>단원</span><span>문제</span><span></span></li>'
+        + rows + "</ol>\n"
+        '      <a class="primary wide g-cta" href="../">' + e(subject["name"]) + " 문제 풀어 보기</a>\n"
         "    </main>"
     )
     desc = title + ". " + INTRO.get(subject["id"], "")
-    return page(title + " · " + SITE, desc, "guide/" + subject["id"] + ".html", body)
+    return page(title + " · " + SITE, desc, "guide/" + subject["id"] + ".html", body, subject["id"])
 
 
 def unit_page(subject, i, qs):
@@ -184,7 +202,7 @@ def unit_page(subject, i, qs):
         "    </main>"
     )
     desc = title + ". " + u.get("range", "") + " 범위를 문제, 답, 해설로 정리했어요."
-    return page(title + " · " + SITE, desc, "guide/" + unit_file(subject, i), body)
+    return page(title + " · " + SITE, desc, "guide/" + unit_file(subject, i), body, subject["id"])
 
 
 def main():
@@ -195,8 +213,7 @@ def main():
         qs = json.loads((ROOT / s["file"]).read_text(encoding="utf-8"))
         loaded.append((s, qs))
     for s, qs in loaded:
-        others = [o for o, _ in loaded if o["id"] != s["id"]]
-        (OUT / (s["id"] + ".html")).write_text(subject_page(s, qs, others), encoding="utf-8")
+        (OUT / (s["id"] + ".html")).write_text(subject_page(s, qs), encoding="utf-8")
         by_unit = group_units(s, qs)
         for i, u in enumerate(s["units"]):
             (OUT / unit_file(s, i)).write_text(unit_page(s, i, by_unit.get(u["name"], [])), encoding="utf-8")

@@ -525,8 +525,23 @@ details[open] summary { margin-bottom: 4px; }
 .g-tip { margin-top: 4px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-in); }
 .g-tip p { margin: 0; }
 .g-tip .g-tip-label { margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.g-more { margin: 24px 0 16px; font-size: 13px; color: var(--muted); }
-.g-more a { color: var(--sub); }
+/* 과목 탭: 지금 과목만 주황(밝은 화면은 검정) 밑줄 */
+.g-tabs { display: flex; gap: 20px; margin: 0 0 24px; border-bottom: 1px solid var(--line); }
+.g-tabs a { padding: 8px 0 10px; margin-bottom: -1px; font-size: 15px; font-weight: 700; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.g-tabs a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
+/* 단원 목차: 과목 화면의 단원 표와 같은 머리 줄 + 번호 칸 */
+.g-units { list-style: none; margin: 0 0 24px; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.g-units li + li { border-top: 1px solid var(--line); }
+.g-units a, .g-units-head { display: grid; grid-template-columns: 24px minmax(0, 1fr) 40px 16px; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; }
+.g-units-head { padding: 6px 16px; font-size: 13px; color: var(--muted); background: var(--bg); }
+.g-units-head span:nth-child(3) { text-align: right; }
+@media (hover: hover) { .g-units a:hover { background: var(--bg); } }
+.g-unit-no { font-size: 15px; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+:root:not([data-theme="dark"]) .g-unit-no { color: var(--muted); }
+.g-unit-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.g-unit-name { font-size: 15px; font-weight: 700; }
+.g-unit-range { font-size: 13px; color: var(--muted); }
+.g-unit-count { text-align: right; font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
 .guide a.primary { color: var(--on-accent); }
 .guide-links { margin: 0 0 8px; }
 .guide-links a { color: var(--sub); }

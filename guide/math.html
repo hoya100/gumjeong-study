@@ -24,7 +24,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") === '"light"' ? "light" : "dark"; }
     catch (e) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="../style.css?v=30">
+  <link rel="stylesheet" href="../style.css?v=31">
 </head>
 <body>
   <div class="wrap guide">
@@ -32,11 +32,12 @@
       <a class="eyebrow g-home" href="../">검정고시 연습 퀴즈</a>
       <a class="g-quiz-link" href="../">퀴즈 풀기</a>
     </header>
+    <nav class="g-tabs" aria-label="과목"><a href="korean.html">국어</a><a href="math.html" aria-current="page">수학</a><a href="english.html">영어</a><a href="history.html">한국사</a></nav>
     <main>
       <h1 class="g-title">검정고시 수학 개념 정리</h1>
       <p class="g-lead">다항식, 방정식과 부등식, 도형의 방정식, 집합과 명제, 함수, 경우의 수를 풀이 과정과 함께 정리했어요.</p>
-      <ul class="g-list"><li><a href="math-1.html"><span class="g-list-name">다항식</span><span class="g-list-desc">연산 · 나머지정리 · 인수분해 · 항등식 · 14개</span></a></li><li><a href="math-2.html"><span class="g-list-name">방정식과 부등식</span><span class="g-list-desc">복소수 · 이차방정식 · 부등식 · 14개</span></a></li><li><a href="math-3.html"><span class="g-list-name">도형의 방정식</span><span class="g-list-desc">두 점 사이 거리 · 직선 · 원 · 대칭이동 · 13개</span></a></li><li><a href="math-4.html"><span class="g-list-name">집합과 명제</span><span class="g-list-desc">교집합 · 합집합 · 부분집합 · 역과 대우 · 13개</span></a></li><li><a href="math-5.html"><span class="g-list-name">함수</span><span class="g-list-desc">합성함수 · 역함수 · 유리함수 · 13개</span></a></li><li><a href="math-6.html"><span class="g-list-name">경우의 수</span><span class="g-list-desc">합·곱의 법칙 · 순열 · 조합 · 13개</span></a></li></ul>
-      <p class="g-more">다른 과목: <a href="korean.html">국어</a> · <a href="english.html">영어</a> · <a href="history.html">한국사</a></p>
+      <ol class="g-units"><li class="g-units-head" aria-hidden="true"><span></span><span>단원</span><span>문제</span><span></span></li><li><a href="math-1.html"><span class="g-unit-no">1</span><span class="g-unit-main"><span class="g-unit-name">다항식</span><span class="g-unit-range">연산 · 나머지정리 · 인수분해 · 항등식</span></span><span class="g-unit-count">14</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="math-2.html"><span class="g-unit-no">2</span><span class="g-unit-main"><span class="g-unit-name">방정식과 부등식</span><span class="g-unit-range">복소수 · 이차방정식 · 부등식</span></span><span class="g-unit-count">14</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="math-3.html"><span class="g-unit-no">3</span><span class="g-unit-main"><span class="g-unit-name">도형의 방정식</span><span class="g-unit-range">두 점 사이 거리 · 직선 · 원 · 대칭이동</span></span><span class="g-unit-count">13</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="math-4.html"><span class="g-unit-no">4</span><span class="g-unit-main"><span class="g-unit-name">집합과 명제</span><span class="g-unit-range">교집합 · 합집합 · 부분집합 · 역과 대우</span></span><span class="g-unit-count">13</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="math-5.html"><span class="g-unit-no">5</span><span class="g-unit-main"><span class="g-unit-name">함수</span><span class="g-unit-range">합성함수 · 역함수 · 유리함수</span></span><span class="g-unit-count">13</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="math-6.html"><span class="g-unit-no">6</span><span class="g-unit-main"><span class="g-unit-name">경우의 수</span><span class="g-unit-range">합·곱의 법칙 · 순열 · 조합</span></span><span class="g-unit-count">13</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li></ol>
+      <a class="primary wide g-cta" href="../">수학 문제 풀어 보기</a>
     </main>
     <footer class="about">
       <p class="about-short">공식 기출문제가 아니라, AI의 도움으로 만들고 검증한 연습 문제예요.</p>
