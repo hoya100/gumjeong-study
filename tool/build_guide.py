@@ -112,7 +112,7 @@ def page(title, description, path, body, current=None):
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{BASE_URL}og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@ def page(title, description, path, body, current=None):
 <body>
   <div class="wrap guide">
     <header class="home-top">
-      <a class="eyebrow g-home brand" href="../"><img class="brand-mark" src="../favicon.svg" width="24" height="24" alt="">{e(SITE)}</a>
+      <a class="eyebrow g-home brand" href="../"><img class="brand-mark" src="../favicon.svg?v=2" width="24" height="24" alt="">{e(SITE)}</a>
       <a class="g-quiz-link" href="../">퀴즈 풀기</a>
     </header>
 {tabs_html(current)}{body}
