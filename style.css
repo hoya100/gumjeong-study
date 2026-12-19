@@ -500,24 +500,28 @@ details[open] summary { margin-bottom: 4px; }
 .g-quiz-link { font-size: 13px; color: var(--sub); text-underline-offset: 3px; }
 .g-title { margin: 8px 0 8px; font-size: 24px; line-height: 1.35; }
 .g-lead { margin: 0 0 24px; color: var(--sub); }
-.g-toc, .g-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
-.g-toc li + li, .g-list li + li { border-top: 1px solid var(--line); }
-.g-toc a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; text-decoration: none; font-weight: 700; }
-.g-toc a span + span { font-weight: 400; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.g-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.g-list li + li { border-top: 1px solid var(--line); }
 .g-list a { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; text-decoration: none; }
 .g-list-name { font-weight: 700; }
 .g-list-desc { font-size: 13px; color: var(--muted); }
-@media (hover: hover) { .g-toc a:hover, .g-list a:hover { background: var(--bg); } }
-.g-unit { scroll-margin-top: 16px; }
-.g-unit .section-title { margin-bottom: 4px; }
-.g-range { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
-.g-item { padding: 16px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
-.g-item h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.55; }
+@media (hover: hover) { .g-list a:hover { background: var(--bg); } }
+.g-item { padding: 12px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
+.g-item h3 { margin: 0 0 4px; font-size: 15px; line-height: 1.55; }
 .g-item p { margin: 0 0 8px; color: var(--sub); line-height: 1.7; }
 .g-item .g-answer { color: var(--ink); font-weight: 700; }
 .g-answer span { margin-right: 8px; font-size: 13px; color: var(--accent-ink); }
 :root:not([data-theme="dark"]) .g-answer span { color: var(--muted); }
 .g-steps { margin: 0 0 12px; padding-left: 20px; color: var(--ink); font-weight: 700; line-height: 1.8; }
+.g-why { margin-top: 4px; }
+.g-why summary { font-size: 13px; color: var(--sub); cursor: pointer; }
+.g-why[open] summary { margin-bottom: 8px; }
+.g-crumb { margin: 8px 0 0; font-size: 13px; }
+.g-crumb a { color: var(--sub); }
+.g-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0 16px; }
+.g-nav a { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); text-decoration: none; font-weight: 700; }
+.g-nav a span { font-size: 13px; font-weight: 400; color: var(--muted); }
+.g-nav a.next { text-align: right; grid-column: 2; }
 .g-tip { margin-top: 4px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-in); }
 .g-tip p { margin: 0; }
 .g-tip .g-tip-label { margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
