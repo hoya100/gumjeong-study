@@ -176,6 +176,19 @@ function shuffleNotSorted(list) {
   return arr;
 }
 
+// 날짜로 정해지는 섞기: 같은 날엔 누가 열어도 같은 순서예요('오늘의 순서 문제' 미리보기용).
+function dayShuffle(list, seed) {
+  const arr = list.slice();
+  let s = (seed % 2147483646) + 1;
+  const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (arr.every((x, i) => x === list[i])) arr.push(arr.shift()); // 정답 순서 그대로면 한 칸 밀기
+  return arr;
+}
+
 const percent = (a, b) => (b === 0 ? 0 : Math.round((a / b) * 100));
 const isOrder = (q) => q.type === "order";
 const answerText = (q) => (isOrder(q) ? q.items.join(" → ") : q.choices[q.answer]);
@@ -264,6 +277,16 @@ function reviewCardHtml(subjectName, count) {
   );
 }
 
+// 화면 밝기 버튼: 지금이 어두우면 해(밝게), 밝으면 달(어둡게) 아이콘
+const SUN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function renderThemeBtn() {
+  const light = document.documentElement.dataset.theme === "light";
+  const btn = $("theme-btn");
+  btn.innerHTML = light ? MOON : SUN;
+  btn.setAttribute("aria-label", light ? "어두운 화면으로" : "밝은 화면으로");
+}
+
 // -------------------------------------------------------------
 // 오늘의 한마디
 // 날짜 번호를 명언 개수로 나눈 나머지 번째 문장을 보여줘요.
@@ -273,6 +296,9 @@ function renderQuote() {
   const quotes = state.quotes || [];
   if (!quotes.length) return;
   const q = quotes[dayNumber() % quotes.length];
+  const now = new Date();
+  $("quote-date").textContent = (now.getMonth() + 1) + "월 " + now.getDate() + "일 " +
+    "일월화수목금토"[now.getDay()] + "요일의 한마디";
   $("quote-text").textContent = q.text;
   // 지은이가 있으면 "— 공자, 『논어』" 처럼, 없으면(직접 쓴 문장) 비워둬요.
   $("quote-author").textContent = q.author
@@ -502,6 +528,7 @@ function renderToday(entries) {
 // 1. 홈 화면
 // -------------------------------------------------------------
 async function renderHome() {
+  state.fromHome = false;
   const ready = readySubjects();
   const soon = state.config.subjects.filter((s) => !s.file);
 
@@ -570,6 +597,7 @@ async function renderHome() {
 
   if (entries.length) renderToday(entries);
   renderTools(info, entries);
+  await renderFlowToday(info);
 
   // 처음 온 사람 안내: 닫았거나 10문제 넘게 풀었으면 안 보여요.
   $("guide-card").hidden = load("guideClosed", false) === true || info.seen >= 10;
@@ -598,6 +626,32 @@ const ICONS = {
 const svgIcon = (key) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key] + "</svg>";
 const iconHtml = (key) => '<span class="row-icon" aria-hidden="true">' + svgIcon(key) + "</span>";
 const arrowHtml = '<span class="tool-arrow" aria-hidden="true">' + svgIcon("chevron") + "</span>";
+
+// -------------------------------------------------------------
+// 오늘의 순서 문제: 날마다 흐름 문제 하나를 골라, 사건을 섞은 채로 미리 보여줘요.
+// 누르면 그 문제부터 순서 맞히기를 시작해요.
+// -------------------------------------------------------------
+async function renderFlowToday(info) {
+  const card = $("flow-today");
+  if (!info.flow) { card.hidden = true; return; }
+  const subject = info.flow.subject;
+  let flows;
+  try { flows = (await loadQuestions(subject)).filter(isOrder); } catch (e) { card.hidden = true; return; }
+  if (!flows.length) { card.hidden = true; return; }
+  const q = flows[dayNumber() % flows.length];
+  $("flow-today-count").textContent = info.flow.solved + "/" + info.flow.total + " 풀이";
+  $("flow-today-unit").textContent = subject.name + " · " + q.unit;
+  $("flow-today-items").innerHTML = dayShuffle(q.items, dayNumber())
+    .map((it) => '<li><span class="flow-today-slot" aria-hidden="true">?</span>' + escapeHtml(it) + "</li>")
+    .join("");
+  $("flow-today-btn").onclick = () => {
+    state.subject = subject;
+    state.flowFirst = q.id;
+    state.fromHome = true;
+    startQuiz("flow");
+  };
+  card.hidden = false;
+}
 
 // -------------------------------------------------------------
 // 공부 도구 4칸: 복습 · 오답노트 · 약점 지도 · 흐름 문제
@@ -632,20 +686,11 @@ function renderTools(info, entries) {
       else openSubject((entries[0] || {}).subject || readySubjects()[0]);
     },
   });
-  if (info.flow) {
-    tools.push({
-      key: "flow", name: "사건 순서 맞히기",
-      stat: info.flow.solved + "/" + info.flow.total,
-      desc: info.flow.subject.name + " 사건 4개를 순서대로",
-      ready: true,
-      go: () => { state.subject = info.flow.subject; startQuiz("flow"); },
-    });
-  }
 
   // 추천 순서: 밀린 복습 → 오답노트 → 약점 단원 → 흐름 문제. 처음 온 사람에겐 붙이지 않아요(오늘의 학습이 먼저).
   let pick = null;
   if (info.seen > 0) {
-    pick = info.due ? "review" : info.wrong ? "wrong" : weak ? "weak" : info.flow && info.flow.solved < info.flow.total ? "flow" : null;
+    pick = info.due ? "review" : info.wrong ? "wrong" : weak ? "weak" : null;
   }
 
   const box = $("tools");
@@ -668,6 +713,7 @@ function renderTools(info, entries) {
 // 2. 과목 화면: 오늘 복습 + 흐름 문제 + 단원 선택 + 약점 지도
 // -------------------------------------------------------------
 async function openSubject(subject) {
+  state.fromHome = false;
   state.subject = subject;
   let questions;
   try {
@@ -768,6 +814,12 @@ async function startQuiz(mode, unit) {
     pool = freshFirst(all.filter((q) => q.unit === unit));
   } else if (mode === "flow") {
     pool = freshFirst(all.filter(isOrder));
+    // 홈의 '오늘의 순서 문제'에서 왔으면 그 문제를 맨 앞에.
+    if (state.flowFirst) {
+      const first = pool.find((q) => q.id === state.flowFirst);
+      if (first) pool = [first].concat(pool.filter((q) => q !== first));
+      state.flowFirst = null;
+    }
   } else if (mode === "wrong") {
     const wrongIds = getWrongIds(subject.id);
     pool = shuffle(all.filter((q) => wrongIds.includes(q.id)));
@@ -1071,7 +1123,7 @@ function showFeedback(q, isCorrect, extra, note, gaveUp) {
       inner = "<ul>" + rest.split(" / ").map((x) => "<li>" + escapeHtml(x) + "</li>").join("") + "</ul>";
     } else if (rest.includes(" → ")) {
       // 흐름: 위에서 아래로 이어지는 단계
-      inner = '<p class="tip-steps">' + rest.split(" → ").map(escapeHtml).join('<span class="tip-arrow">↓</span>') + "</p>";
+      inner = '<ol class="tip-flow">' + rest.split(" → ").map((x) => "<li>" + escapeHtml(x) + "</li>").join("") + "</ol>";
     } else {
       inner = '<p class="tip-steps">' + escapeHtml(rest) + "</p>";
     }
@@ -1189,7 +1241,7 @@ function renderResult() {
   state.wrongOpen = false;
   drawResultWrong();
   drawSchedule();
-  $("result-back-btn").textContent = mixed ? "홈으로" : "단원 보기";
+  $("result-back-btn").textContent = mixed || state.fromHome ? "홈으로" : "단원 보기";
 
   // 오늘 목표 진행: 한 판이 끝날 때마다 "오늘 얼마나 왔는지" 보여줘요.
   const goal = getGoal();
@@ -1396,7 +1448,8 @@ async function init() {
     else console.warn("화면에 없는 요소:", id);
   };
   on("next-btn", "click", next);
-  const backFromRound = () => (isMixed(state.mode) ? renderHome() : openSubject(state.subject));
+  // 오늘의 학습·홈의 '오늘의 순서 문제'에서 시작했으면 홈으로, 과목 화면에서 시작했으면 과목 화면으로.
+  const backFromRound = () => (isMixed(state.mode) || state.fromHome ? renderHome() : openSubject(state.subject));
   on("quit-btn", "click", backFromRound);
   on("result-home-btn", "click", renderHome);
   on("result-wrong-more", "click", () => {
@@ -1409,6 +1462,13 @@ async function init() {
   on("subject-all-btn", "click", () => startQuiz("all"));
   on("subject-wrong-btn", "click", () => startQuiz("wrong"));
   on("flow-card", "click", () => startQuiz("flow"));
+  on("theme-btn", "click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    save("theme", next);
+    renderThemeBtn();
+  });
+  renderThemeBtn();
   on("support-btn", "click", onSupportClick);
   on("dont-know", "click", dontKnow);
   on("guide-close", "click", () => {
