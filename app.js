@@ -762,22 +762,29 @@ async function openSubject(subject) {
   flowBtn.hidden = st.flowCount === 0;
   $("flow-count").textContent = st.flowCount + "문제";
 
-  // 단원 카드: 카드 전체가 버튼. 정답률 막대 색으로 한눈에 상태를 보여줘요.
+  // 단원 목록: 계획표처럼 머리 줄을 두고 칸을 맞춰요. 줄 전체가 버튼이에요.
   const list = $("unit-list");
-  list.innerHTML = "";
+  list.innerHTML =
+    '<div class="unit-row unit-row-head" aria-hidden="true"><span>단원</span><span>정답률</span><span>풀이</span><span></span></div>';
   st.units.forEach((u) => {
     const level = u.seen === 0 ? "" : u.rate < 60 ? "low" : u.rate < 80 ? "mid" : "high";
-    const card = document.createElement("button");
-    card.className = "unit-card" + (st.weak && st.weak.name === u.name ? " weak" : "");
-    card.innerHTML =
-      '<div class="unit-head"><span class="unit-name">' + escapeHtml(u.name) +
-      (st.weak && st.weak.name === u.name ? '<span class="weak-tag">가장 약함</span>' : "") + "</span>" +
-      '<span class="unit-rate">' + (u.seen ? u.rate + "%" : "시작 전") + "</span></div>" +
-      '<p class="unit-range">' + escapeHtml(u.range || "") + "</p>" +
-      '<div class="unit-bar"><div class="' + level + '" style="width:' + (u.seen ? Math.max(u.rate, 4) : 0) + '%"></div></div>' +
-      '<p class="unit-foot">' + u.seen + "/" + u.total + "문제 풀이</p>";
-    card.addEventListener("click", () => startQuiz("unit", u.name));
-    list.appendChild(card);
+    const isWeak = Boolean(st.weak && st.weak.name === u.name);
+    const row = document.createElement("button");
+    row.className = "unit-row" + (isWeak ? " weak" : "");
+    row.innerHTML =
+      '<span class="unit-main"><span class="unit-name">' + escapeHtml(u.name) + "</span>" +
+      '<span class="unit-range">' + (isWeak ? '<span class="weak-tag">가장 약함</span> · ' : "") +
+      escapeHtml(u.range || "") + "</span></span>" +
+      '<span class="unit-score">' +
+      (u.seen
+        ? '<span class="unit-rate">' + u.rate + '%</span><span class="unit-meter"><i class="' + level +
+          '" style="width:' + Math.max(u.rate, 4) + '%"></i></span>'
+        : '<span class="unit-rate empty">시작 전</span>') +
+      "</span>" +
+      '<span class="unit-count">' + u.seen + "/" + u.total + "</span>" + arrowHtml;
+    row.setAttribute("aria-label", u.name + ", " + (u.seen ? "정답률 " + u.rate + "%" : "시작 전") + ", " + u.seen + "/" + u.total + "문제 풀이");
+    row.addEventListener("click", () => startQuiz("unit", u.name));
+    list.appendChild(row);
   });
 
   // 오답노트 버튼: 틀린 문제가 없으면 잠가요. 눌러도 아무 일 없는 버튼은 헷갈리니까요.

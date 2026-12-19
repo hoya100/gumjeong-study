@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- ?v=28 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
+  <!-- ?v=29 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
   <!-- 화면 밝기: 기본은 어두운 '독서실' 화면, 고르면 밝은 '형광펜' 화면.
@@ -38,7 +38,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") === '"light"' ? "light" : "dark"; }
     catch (e) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -49,7 +49,7 @@
        1) 화면마다 파란 버튼은 하나: '오늘 계획대로 시작'. 눈이 어디서 시작할지 바로 알게요.
        2) 가끔 바꾸는 설정(시험일, 하루 목표)은 작게 두고, 눌렀을 때만 펼쳐요(점진적 공개). -->
   <section id="screen-home" class="screen">
-    <div class="wrap">
+    <div class="wrap wrap-wide">
       <!-- 머리줄: 사이트 이름(왼쪽) + D-day(오른쪽). 따로 카드를 쓰지 않고 한 줄로 합쳤어요. -->
       <header class="home-top">
         <p class="eyebrow" id="site-name">검정고시 연습 퀴즈</p>
@@ -62,6 +62,9 @@
         </div>
       </header>
 
+      <!-- PC처럼 넓은 화면에서는 왼쪽(오늘 할 것)과 오른쪽(복습·과목) 두 칸으로 나눠요. 좁은 화면에서는 그냥 위아래로 쌓여요. -->
+      <div class="home-cols">
+      <div class="home-main">
       <!-- 오늘의 한마디: 이 사이트의 시그니처. 날짜와 함께, 공부 시작 전에 한 번 읽고 가게 둬요. -->
       <div id="quote-card" class="quote-card" hidden>
         <p id="quote-date" class="quote-date"></p>
@@ -116,6 +119,9 @@
         <button id="flow-today-btn" class="secondary wide">순서 맞히기</button>
       </div>
 
+      </div>
+
+      <div class="home-side">
       <!-- 공부 도구: 복습·오답노트·약점 지도를 홈에서 바로 보이게. 칸마다 '지금 상태'를 숫자로 보여줘요. -->
       <h2 class="section-title">복습과 약점</h2>
       <div id="tools" class="tools"></div>
@@ -124,10 +130,14 @@
       <div id="ready-list" class="tools"></div>
       <!-- 준비 중인 과목: 누를 수 없으니 칩 10개 대신 한 줄 글로. -->
       <p id="soon-list" class="soon-line"></p>
+      </div>
+      </div>
 
       <!-- 소개: 꼭 필요한 고지(공식 기출 아님, AI 제작)는 늘 보이게, 자세한 설명은 접어둬요. -->
       <footer class="about">
         <p id="about-short" class="about-short"></p>
+        <!-- 개념 정리: 문제·해설을 글로 모은 페이지. 검색·AI 검색이 읽어 갈 수 있게 홈에서 링크해 둬요. -->
+        <p class="guide-links">개념 정리로 읽기: <a href="guide/korean.html">국어</a> · <a href="guide/math.html">수학</a> · <a href="guide/english.html">영어</a> · <a href="guide/history.html">한국사</a></p>
         <details class="about-more">
           <summary>이 사이트에 대해 자세히</summary>
           <p id="about-text"></p>
@@ -145,13 +155,14 @@
   <!-- ============ 2. 과목: 단원 고르기 + 약점 지도 ============ -->
   <section id="screen-subject" class="screen" hidden>
     <div class="top-row-wrap">
-      <div class="wrap top-row">
+      <div class="wrap wrap-wide top-row">
         <button id="subject-back-btn" class="icon-btn" aria-label="과목 선택으로"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <h1 id="subject-title" class="top-title"></h1>
       </div>
     </div>
 
-    <div class="wrap subject-body">
+    <div class="wrap wrap-wide subject-body">
+      <div class="subject-side">
       <div id="subject-review" class="review-list"></div>
 
       <!-- 전체 진도: 지금까지 몇 문제를 풀었고 얼마나 맞혔는지 -->
@@ -184,11 +195,15 @@
         <span class="tool-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
 
+      </div>
+
+      <div class="subject-main">
       <div class="map-head">
         <h2 class="section-title">단원별 풀기 · 약점 지도</h2>
         <p class="map-legend"><i class="low"></i>60% 미만<i class="mid"></i>60~79%<i class="high"></i>80% 이상</p>
       </div>
       <div id="unit-list" class="unit-list"></div>
+      </div>
 
       <!-- 용어 설명: 궁금한 사람만 펼쳐 보게 접어둬요. -->
       <details class="help-more">
@@ -202,7 +217,7 @@
     </div>
 
     <div class="bottom-bar">
-      <div class="wrap bar-row">
+      <div class="wrap wrap-wide bar-row">
         <button id="subject-wrong-btn" class="secondary">오답노트</button>
         <button id="subject-all-btn" class="primary">전체 범위 10문제</button>
       </div>
@@ -321,6 +336,6 @@
     계속 그러면 Ctrl+Shift+R(맥은 Cmd+Shift+R)로 강력 새로고침해 주세요.
   </div>
 
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>
