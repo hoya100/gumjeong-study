@@ -538,7 +538,7 @@ details[open] summary { margin-bottom: 4px; }
 }
 .order-box ~ .dont-know { margin-top: 12px; }
 
-.quote-card { margin: 32px 0 0; border-left-width: 2px; border-left-color: var(--line); }
+.quote-card { margin: 0 0 20px; border-left-width: 2px; border-left-color: var(--line); }
 .quote-text { font-size: 14px; }
 
 .today-plan strong { color: var(--ink); font-weight: 700; margin-right: 8px; }
