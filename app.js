@@ -539,10 +539,10 @@ async function renderHome() {
 
     const card = document.createElement("button");
     card.className = "tool";
-    card.innerHTML = subjectIcon(subject) +
+    // 과목 줄에는 아이콘을 두지 않아요. 과목 이름 첫 글자 칸은 이름을 한 번 더 말할 뿐이라서요.
+    card.innerHTML =
       '<span class="tool-main"><span class="tool-name">' + escapeHtml(subject.name) + "</span>" +
-      '<span class="tool-desc">' + escapeHtml(summary) + "</span></span>" +
-      '<span class="tool-arrow" aria-hidden="true">›</span>';
+      '<span class="tool-desc">' + escapeHtml(summary) + "</span></span>" + arrowHtml;
     card.addEventListener("click", () => openSubject(subject));
     readyList.appendChild(card);
   }
@@ -587,20 +587,17 @@ async function renderHome() {
     : "";
 }
 
-// 목록 줄 왼쪽의 작은 아이콘 칸. 모든 줄이 같은 회색 선 아이콘이라 색으로 경쟁하지 않아요.
+// 선 아이콘 한 세트(lucide 모양). 크기·굵기·색은 CSS의 .ico 한 곳에서 정해요.
 const ICONS = {
-  review: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/>',
-  wrong: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
-  weak: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/>',
-  flow: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  review: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/>',
+  wrong: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13h6M9 17h6"/>',
+  weak: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  flow: '<path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
 };
-const iconHtml = (key) =>
-  '<span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[key] + "</svg></span>";
-// 과목 아이콘: 첫 글자 한 자. 색은 다른 아이콘과 같은 회색 하나.
-const subjectIcon = (subject) =>
-  '<span class="row-icon letter" aria-hidden="true">' +
-  escapeHtml(subject.name.slice(0, 1)) + "</span>";
+const svgIcon = (key) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key] + "</svg>";
+const iconHtml = (key) => '<span class="row-icon" aria-hidden="true">' + svgIcon(key) + "</span>";
+const arrowHtml = '<span class="tool-arrow" aria-hidden="true">' + svgIcon("chevron") + "</span>";
 
 // -------------------------------------------------------------
 // 공부 도구 4칸: 복습 · 오답노트 · 약점 지도 · 흐름 문제
@@ -661,8 +658,7 @@ function renderTools(info, entries) {
       '<span class="tool-main"><span class="tool-name">' + escapeHtml(t.name) +
       (t.key === pick ? '<span class="tool-pick">추천</span>' : "") + "</span>" +
       '<span class="tool-desc">' + escapeHtml(t.desc) + "</span></span>" +
-      '<span class="tool-stat' + (t.quiet ? " quiet" : "") + '">' + escapeHtml(t.stat) + "</span>" +
-      '<span class="tool-arrow" aria-hidden="true">›</span>';
+      '<span class="tool-stat' + (t.quiet ? " quiet" : "") + '">' + escapeHtml(t.stat) + "</span>" + arrowHtml;
     btn.addEventListener("click", t.go);
     box.appendChild(btn);
   });
@@ -681,7 +677,7 @@ async function openSubject(subject) {
   }
   const st = computeStats(subject, questions);
 
-  $("subject-title").innerHTML = subjectIcon(subject) + "<span>" + escapeHtml(subject.name) + "</span>";
+  $("subject-title").textContent = subject.name;
   $("ov-seen").textContent = st.seenTotal + "/" + st.total;
   $("ov-rate").textContent = st.seenTotal ? st.rate + "%" : "-";
   const wrongCount = getWrongIds(subject.id).length;
