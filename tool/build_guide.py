@@ -125,7 +125,7 @@ def page(title, description, path, body, current=None):
 <body>
   <div class="wrap guide">
     <header class="home-top">
-      <a class="eyebrow g-home" href="../">{e(SITE)}</a>
+      <a class="eyebrow g-home brand" href="../"><img class="brand-mark" src="../favicon.svg" width="24" height="24" alt="">{e(SITE)}</a>
       <a class="g-quiz-link" href="../">퀴즈 풀기</a>
     </header>
 {tabs_html(current)}{body}
