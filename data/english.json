@@ -1090,7 +1090,7 @@
       "She has lived in Seoul since five years."
     ],
     "answer": 0,
-    "explanation": "기간(five years) 앞에는 for를 써요. since는 since 2020처럼 시작 시점 앞에 쓰니 4번은 틀려요. didn't 뒤에는 동사원형(go)이, 주어 They에는 were가 와야 해요.",
+    "explanation": "기간(five years) 앞에는 for를 써요. since는 since 2020처럼 시작 시점 앞에 쓰니 since five years는 틀려요. didn't 뒤에는 동사원형(go)이, 주어 They에는 were가 와야 해요.",
     "source": "자체 제작",
     "exam": "검정고시"
   },
