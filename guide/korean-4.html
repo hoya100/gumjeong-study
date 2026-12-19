@@ -24,7 +24,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") === '"light"' ? "light" : "dark"; }
     catch (e) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="../style.css?v=30">
+  <link rel="stylesheet" href="../style.css?v=31">
 </head>
 <body>
   <div class="wrap guide">
@@ -32,6 +32,7 @@
       <a class="eyebrow g-home" href="../">검정고시 연습 퀴즈</a>
       <a class="g-quiz-link" href="../">퀴즈 풀기</a>
     </header>
+    <nav class="g-tabs" aria-label="과목"><a href="korean.html" aria-current="page">국어</a><a href="math.html">수학</a><a href="english.html">영어</a><a href="history.html">한국사</a></nav>
     <main>
       <p class="g-crumb"><a href="korean.html">국어 개념 정리</a></p>
       <h1 class="g-title">듣기와 말하기</h1>

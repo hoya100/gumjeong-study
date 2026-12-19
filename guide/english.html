@@ -24,7 +24,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") === '"light"' ? "light" : "dark"; }
     catch (e) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="../style.css?v=30">
+  <link rel="stylesheet" href="../style.css?v=31">
 </head>
 <body>
   <div class="wrap guide">
@@ -32,11 +32,12 @@
       <a class="eyebrow g-home" href="../">검정고시 연습 퀴즈</a>
       <a class="g-quiz-link" href="../">퀴즈 풀기</a>
     </header>
+    <nav class="g-tabs" aria-label="과목"><a href="korean.html">국어</a><a href="math.html">수학</a><a href="english.html" aria-current="page">영어</a><a href="history.html">한국사</a></nav>
     <main>
       <h1 class="g-title">검정고시 영어 개념 정리</h1>
       <p class="g-lead">자주 나오는 어휘, 문법, 생활 영어 표현을 뜻과 쓰임 위주로 정리했어요.</p>
-      <ul class="g-list"><li><a href="english-1.html"><span class="g-list-name">어휘</span><span class="g-list-desc">단어 뜻 · 반의어 · 숙어 · 21개</span></a></li><li><a href="english-2.html"><span class="g-list-name">생활 영어</span><span class="g-list-desc">인사 · 부탁 · 감정 표현 대화 · 21개</span></a></li><li><a href="english-3.html"><span class="g-list-name">문법</span><span class="g-list-desc">시제 · 관계대명사 · 비교급 · 조건문 · 19개</span></a></li><li><a href="english-4.html"><span class="g-list-name">독해</span><span class="g-list-desc">글의 목적 · 주제 · 내용 일치 · 19개</span></a></li></ul>
-      <p class="g-more">다른 과목: <a href="korean.html">국어</a> · <a href="math.html">수학</a> · <a href="history.html">한국사</a></p>
+      <ol class="g-units"><li class="g-units-head" aria-hidden="true"><span></span><span>단원</span><span>문제</span><span></span></li><li><a href="english-1.html"><span class="g-unit-no">1</span><span class="g-unit-main"><span class="g-unit-name">어휘</span><span class="g-unit-range">단어 뜻 · 반의어 · 숙어</span></span><span class="g-unit-count">21</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="english-2.html"><span class="g-unit-no">2</span><span class="g-unit-main"><span class="g-unit-name">생활 영어</span><span class="g-unit-range">인사 · 부탁 · 감정 표현 대화</span></span><span class="g-unit-count">21</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="english-3.html"><span class="g-unit-no">3</span><span class="g-unit-main"><span class="g-unit-name">문법</span><span class="g-unit-range">시제 · 관계대명사 · 비교급 · 조건문</span></span><span class="g-unit-count">19</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="english-4.html"><span class="g-unit-no">4</span><span class="g-unit-main"><span class="g-unit-name">독해</span><span class="g-unit-range">글의 목적 · 주제 · 내용 일치</span></span><span class="g-unit-count">19</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li></ol>
+      <a class="primary wide g-cta" href="../">영어 문제 풀어 보기</a>
     </main>
     <footer class="about">
       <p class="about-short">공식 기출문제가 아니라, AI의 도움으로 만들고 검증한 연습 문제예요.</p>

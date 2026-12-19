@@ -24,7 +24,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") === '"light"' ? "light" : "dark"; }
     catch (e) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="../style.css?v=30">
+  <link rel="stylesheet" href="../style.css?v=31">
 </head>
 <body>
   <div class="wrap guide">
@@ -32,11 +32,12 @@
       <a class="eyebrow g-home" href="../">검정고시 연습 퀴즈</a>
       <a class="g-quiz-link" href="../">퀴즈 풀기</a>
     </header>
+    <nav class="g-tabs" aria-label="과목"><a href="korean.html" aria-current="page">국어</a><a href="math.html">수학</a><a href="english.html">영어</a><a href="history.html">한국사</a></nav>
     <main>
       <h1 class="g-title">검정고시 국어 개념 정리</h1>
       <p class="g-lead">음운 변동, 높임 표현, 문학 표현 방법, 토론과 협상처럼 국어 시험에 자주 나오는 개념을 문제와 함께 정리했어요.</p>
-      <ul class="g-list"><li><a href="korean-1.html"><span class="g-list-name">문법</span><span class="g-list-desc">음운 변동 · 높임과 피동 · 한글 · 맞춤법 · 21개</span></a></li><li><a href="korean-2.html"><span class="g-list-name">문학</span><span class="g-list-desc">표현 방법 · 소설 시점 · 고전 시가 갈래 · 23개</span></a></li><li><a href="korean-3.html"><span class="g-list-name">읽기와 쓰기</span><span class="g-list-desc">글쓰기 과정 · 고쳐쓰기 · 추론과 설명 방법 · 18개</span></a></li><li><a href="korean-4.html"><span class="g-list-name">듣기와 말하기</span><span class="g-list-desc">토론 · 토의 · 협상 · 설득 전략 · 18개</span></a></li></ul>
-      <p class="g-more">다른 과목: <a href="math.html">수학</a> · <a href="english.html">영어</a> · <a href="history.html">한국사</a></p>
+      <ol class="g-units"><li class="g-units-head" aria-hidden="true"><span></span><span>단원</span><span>문제</span><span></span></li><li><a href="korean-1.html"><span class="g-unit-no">1</span><span class="g-unit-main"><span class="g-unit-name">문법</span><span class="g-unit-range">음운 변동 · 높임과 피동 · 한글 · 맞춤법</span></span><span class="g-unit-count">21</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="korean-2.html"><span class="g-unit-no">2</span><span class="g-unit-main"><span class="g-unit-name">문학</span><span class="g-unit-range">표현 방법 · 소설 시점 · 고전 시가 갈래</span></span><span class="g-unit-count">23</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="korean-3.html"><span class="g-unit-no">3</span><span class="g-unit-main"><span class="g-unit-name">읽기와 쓰기</span><span class="g-unit-range">글쓰기 과정 · 고쳐쓰기 · 추론과 설명 방법</span></span><span class="g-unit-count">18</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li><li><a href="korean-4.html"><span class="g-unit-no">4</span><span class="g-unit-main"><span class="g-unit-name">듣기와 말하기</span><span class="g-unit-range">토론 · 토의 · 협상 · 설득 전략</span></span><span class="g-unit-count">18</span><span class="tool-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li></ol>
+      <a class="primary wide g-cta" href="../">국어 문제 풀어 보기</a>
     </main>
     <footer class="about">
       <p class="about-short">공식 기출문제가 아니라, AI의 도움으로 만들고 검증한 연습 문제예요.</p>
