@@ -33,22 +33,6 @@
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
   <link rel="stylesheet" href="style.css?v=25">
-  <script>
-    /* 폰 브라우저가 '데스크톱 버전'으로 열면 화면을 약 980px로 잡아서 글씨와 칸이 작게 보여요.
-       폰(터치, 좁은 화면)인데 화면 폭이 기기보다 훨씬 넓게 잡혔으면, 그만큼 확대해서 폰 폭에 맞춰요. */
-    (function () {
-      function fit() {
-        var root = document.documentElement;
-        root.style.zoom = "";
-        var sw = screen.width;
-        var touch = navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches;
-        var w = root.clientWidth || window.innerWidth;
-        if (touch && sw > 0 && sw <= 700 && w > sw * 1.4) root.style.zoom = String(w / sw);
-      }
-      fit();
-      window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
-    })();
-  </script>
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
