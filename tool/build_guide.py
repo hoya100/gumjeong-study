@@ -59,21 +59,23 @@ def tip_html(tip):
 
 
 def item_html(q):
+    """문제와 답은 늘 보이고, 해설은 '왜 그런지'를 눌러야 펼쳐져요. 접힌 글도 HTML 안에 있어서 검색에는 그대로 잡혀요."""
     body, tip = split_explanation(q.get("explanation", ""))
-    paras = "".join("<p>" + e(p) + "</p>" for p in body)
+    why = (
+        '<details class="g-why"><summary>왜 그런지</summary>'
+        + "".join("<p>" + e(p) + "</p>" for p in body) + tip_html(tip) + "</details>"
+    )
     if q.get("type") == "order":
         steps = "".join("<li>" + e(s) + "</li>" for s in q["items"])
         return (
             '<article class="g-item g-order" id="' + e(q["id"]) + '">'
-            '<h3>사건 순서</h3><ol class="g-steps">' + steps + "</ol>"
-            + paras + tip_html(tip) + "</article>"
+            '<h3>사건 순서</h3><ol class="g-steps">' + steps + "</ol>" + why + "</article>"
         )
     answer = q["choices"][q["answer"]]
     return (
         '<article class="g-item" id="' + e(q["id"]) + '">'
         "<h3>" + e(q["question"]) + "</h3>"
-        '<p class="g-answer"><span>답</span>' + e(answer) + "</p>"
-        + paras + tip_html(tip) + "</article>"
+        '<p class="g-answer"><span>답</span>' + e(answer) + "</p>" + why + "</article>"
     )
 
 
@@ -125,41 +127,64 @@ def page(title, description, path, body):
 """
 
 
-def subject_page(subject, questions, others):
-    units = subject["units"]
-    by_unit = {u["name"]: [] for u in units}
+def unit_file(subject, i):
+    return subject["id"] + "-" + str(i + 1) + ".html"
+
+
+def group_units(subject, questions):
+    by_unit = {u["name"]: [] for u in subject["units"]}
     for q in questions:
         by_unit.setdefault(q["unit"], []).append(q)
+    return by_unit
+
+
+def subject_page(subject, questions, others):
+    """과목 페이지: 단원 목차만. 내용은 단원 페이지로 나눠서 한 장이 너무 길지 않게 해요."""
+    by_unit = group_units(subject, questions)
     toc = "".join(
-        '<li><a href="#u' + str(i + 1) + '"><span>' + e(u["name"]) + "</span><span>"
-        + str(len(by_unit.get(u["name"], []))) + "개</span></a></li>"
-        for i, u in enumerate(units)
+        '<li><a href="' + unit_file(subject, i) + '"><span class="g-list-name">' + e(u["name"]) + "</span>"
+        '<span class="g-list-desc">' + e(u.get("range", "")) + " · " + str(len(by_unit.get(u["name"], []))) + "개</span></a></li>"
+        for i, u in enumerate(subject["units"])
     )
-    sections = []
-    for i, u in enumerate(units):
-        qs = by_unit.get(u["name"], [])
-        # 순서 문제는 단원 끝에 모아서, 흐름을 한 번에 훑어보게 해요.
-        qs = [q for q in qs if q.get("type") != "order"] + [q for q in qs if q.get("type") == "order"]
-        sections.append(
-            '<section class="g-unit" id="u' + str(i + 1) + '">'
-            '<h2 class="section-title">' + e(u["name"]) + "</h2>"
-            '<p class="g-range">' + e(u.get("range", "")) + "</p>"
-            + "".join(item_html(q) for q in qs) + "</section>"
-        )
     other_links = " · ".join('<a href="' + s["id"] + '.html">' + e(s["name"]) + "</a>" for s in others)
     title = "검정고시 " + subject["name"] + " 개념 정리"
     body = (
-        '    <main>\n'
+        "    <main>\n"
         '      <h1 class="g-title">' + e(title) + "</h1>\n"
-        '      <p class="g-lead">' + e(INTRO.get(subject["id"], "")) + " 고졸 검정고시 2015 개정 교육과정 범위예요.</p>\n"
-        '      <ol class="g-toc">' + toc + "</ol>\n"
-        + "\n".join(sections) +
-        '\n      <p class="g-more">다른 과목: ' + other_links + "</p>\n"
-        '      <a class="primary wide g-cta" href="../">' + e(subject["name"]) + " 문제 풀어 보기</a>\n"
+        '      <p class="g-lead">' + e(INTRO.get(subject["id"], "")) + "</p>\n"
+        '      <ul class="g-list">' + toc + "</ul>\n"
+        '      <p class="g-more">다른 과목: ' + other_links + "</p>\n"
         "    </main>"
     )
     desc = title + ". " + INTRO.get(subject["id"], "")
     return page(title + " · " + SITE, desc, "guide/" + subject["id"] + ".html", body)
+
+
+def unit_page(subject, i, qs):
+    units = subject["units"]
+    u = units[i]
+    # 순서 문제는 단원 끝에 모아서, 흐름을 한 번에 훑어보게 해요.
+    qs = [q for q in qs if q.get("type") != "order"] + [q for q in qs if q.get("type") == "order"]
+    title = "검정고시 " + subject["name"] + " " + u["name"] + " 개념 정리"
+    nav = []
+    if i > 0:
+        nav.append('<a href="' + unit_file(subject, i - 1) + '"><span>이전 단원</span>' + e(units[i - 1]["name"]) + "</a>")
+    else:
+        nav.append("<span></span>")
+    if i + 1 < len(units):
+        nav.append('<a class="next" href="' + unit_file(subject, i + 1) + '"><span>다음 단원</span>' + e(units[i + 1]["name"]) + "</a>")
+    body = (
+        "    <main>\n"
+        '      <p class="g-crumb"><a href="' + subject["id"] + '.html">' + e(subject["name"]) + " 개념 정리</a></p>\n"
+        '      <h1 class="g-title">' + e(u["name"]) + "</h1>\n"
+        '      <p class="g-lead">' + e(u.get("range", "")) + " · " + str(len(qs)) + "개</p>\n"
+        + "".join(item_html(q) for q in qs) +
+        '\n      <nav class="g-nav">' + "".join(nav) + "</nav>\n"
+        '      <a class="primary wide g-cta" href="../">' + e(subject["name"]) + " 문제 풀어 보기</a>\n"
+        "    </main>"
+    )
+    desc = title + ". " + u.get("range", "") + " 범위를 문제, 답, 해설로 정리했어요."
+    return page(title + " · " + SITE, desc, "guide/" + unit_file(subject, i), body)
 
 
 def main():
@@ -172,6 +197,9 @@ def main():
     for s, qs in loaded:
         others = [o for o, _ in loaded if o["id"] != s["id"]]
         (OUT / (s["id"] + ".html")).write_text(subject_page(s, qs, others), encoding="utf-8")
+        by_unit = group_units(s, qs)
+        for i, u in enumerate(s["units"]):
+            (OUT / unit_file(s, i)).write_text(unit_page(s, i, by_unit.get(u["name"], [])), encoding="utf-8")
 
     rows = "".join(
         '<li><a href="' + s["id"] + '.html"><span class="g-list-name">' + e(s["name"]) + "</span>"
@@ -191,12 +219,15 @@ def main():
     )
 
     today = date.today().isoformat()
-    urls = ["", "guide/"] + ["guide/" + s["id"] + ".html" for s, _ in loaded]
+    urls = ["", "guide/"]
+    for s, _ in loaded:
+        urls.append("guide/" + s["id"] + ".html")
+        urls += ["guide/" + unit_file(s, i) for i in range(len(s["units"]))]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join("  <url><loc>" + BASE_URL + u + "</loc><lastmod>" + today + "</lastmod></url>\n" for u in urls)
     sitemap += "</urlset>\n"
     (ROOT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
-    print("만든 페이지:", ", ".join(urls[1:]), "+ sitemap.xml")
+    print("만든 페이지:", len(urls) - 1, "개 + sitemap.xml")
 
 
 if __name__ == "__main__":
