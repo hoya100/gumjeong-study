@@ -38,7 +38,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") === '"light"' ? "light" : "dark"; }
     catch (e) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -52,7 +52,7 @@
     <div class="wrap wrap-wide">
       <!-- 머리줄: 사이트 이름(왼쪽) + D-day(오른쪽). 따로 카드를 쓰지 않고 한 줄로 합쳤어요. -->
       <header class="home-top">
-        <p class="eyebrow" id="site-name">검정고시 연습 퀴즈</p>
+        <div class="brand"><img class="brand-mark" src="favicon.svg" width="24" height="24" alt=""><p class="eyebrow" id="site-name">검정고시 연습 퀴즈</p></div>
         <div class="home-top-right">
           <button id="theme-btn" class="icon-btn theme-btn" aria-label="밝은 화면으로"></button>
           <label class="dday-btn" title="눌러서 시험일 바꾸기">
