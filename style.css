@@ -538,17 +538,19 @@ details[open] summary { margin-bottom: 4px; }
 /* ---------- 첫 방문 둘러보기 ----------
    나머지 화면은 어둡고 흐리게 덮고, 설명하는 곳만 구멍을 뚫어 또렷하게 남겨요.
    기본 배경이 어두워서 '더 어둡게'만으로는 구분이 안 되니 흐림을 같이 써요.
-   핵심 칸(spot)은 테두리 + 말풍선, 부속 기능 모음(map)은 칸마다 번호 + 설명 상자의 번호 목록. */
+   핵심 칸(spot)은 테두리 + 말풍선, 부속 기능 모음(map)은 가는 테두리 + 지시선과 설명 글.
+   지시선은 화살촉 없이 1px 선과 작은 점만 써요(계획표 줄 긋기 느낌). */
 .tour-shade { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .tour-block { position: fixed; inset: 0; z-index: 101; } /* 둘러보는 동안 화면 클릭 막기 */
 .tour-marks { position: fixed; inset: 0; z-index: 102; pointer-events: none; }
 .tour-ring { position: absolute; border: 1.5px solid var(--accent); border-radius: 14px; }
 .tour-tip { position: fixed; z-index: 103; background: var(--card); color: var(--ink); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px; padding: 14px 18px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
 .tour-tip:focus { outline: none; }
-.tour-num { position: absolute; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
-.tour-legend { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.tour-legend li { display: grid; grid-template-columns: 24px 1fr; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.45; color: var(--sub); }
-.tour-legend li span { color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tour-lines { position: absolute; left: 0; top: 0; overflow: visible; }
+.tour-lines path { fill: none; stroke: #f0a83a; stroke-width: 1; }
+.tour-lines circle { fill: #f0a83a; }
+.tour-label { position: absolute; margin: 0; transform: translateY(-50%); font-size: 14px; font-weight: 500; line-height: 1.4; color: #f4f2ee; }
+.tour-label.left { text-align: right; }
 .tour-count { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
 .tour-count:empty { display: none; }
 .tour-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
