@@ -169,8 +169,16 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   .home-top .dday-btn { font-size: 17px; margin-left: 4px; }
   .brand-tagline { white-space: nowrap; }
 }
-/* 360px처럼 아주 좁은 폰에서는 소개가 낱말 단위로 두 줄이 돼요(버튼과 겹치지 않게). */
-@media (max-width: 380px) { .brand-tagline { white-space: normal; } }
+/* 360px처럼 아주 좁은 폰: 소개를 한 줄로 지키려고 오른쪽을 더 줄여요.
+   소개가 두 줄이 되면 '새벽반'이 위로 밀려 올라가 보여서요. */
+@media (max-width: 380px) {
+  .home-top { gap: 8px; }
+  .home-top-right { gap: 4px; }
+  .home-top .icon-btn { width: 32px; height: 32px; }
+  .home-top .dday-btn { font-size: 16px; margin-left: 2px; }
+  .brand-tagline { font-size: 11.5px; letter-spacing: -0.02em; }
+  .dday-more { display: none; }
+}
 .brand-mark { display: block; width: 24px; height: 24px; flex: none; }
 .home-top-right { display: flex; align-items: center; gap: 12px; }
 .theme-btn { width: 36px; height: 36px; }
