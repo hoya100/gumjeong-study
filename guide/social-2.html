@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=38">
+  <link rel="stylesheet" href="../style.css?v=39">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"사회","item":"https://hoya100.github.io/gumjeong-study/guide/social.html"},{"@type":"ListItem","position":4,"name":"자연환경과 인간","item":"https://hoya100.github.io/gumjeong-study/guide/social-2.html"}]},{"@type":"Quiz","name":"검정고시 사회 자연환경과 인간 개념 정리","about":{"@type":"Thing","name":"사회 자연환경과 인간"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s010","text":"적도 부근에 나타나며, 일 년 내내 기온이 높고 비가 많이 오는 기후는?","acceptedAnswer":{"@type":"Answer","text":"열대 기후"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s011","text":"강수량보다 증발량이 많아 사막이나 초원이 나타나는 기후 지역의 전통 생활 모습으로 옳은 것은?","acceptedAnswer":{"@type":"Answer","text":"흙벽돌로 벽을 두껍게 쌓고 창문을 작게 낸다."}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s012","text":"자연환경이 인간의 생활 양식을 결정한다고 보는 견해는?","acceptedAnswer":{"@type":"Answer","text":"환경 결정론"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s013","text":"인간이 기술을 이용해 자연환경을 극복하고 바꿀 수 있다고 보는 견해는?","acceptedAnswer":{"@type":"Answer","text":"가능론"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s014","text":"지진, 화산 활동, 지진 해일(쓰나미)처럼 땅속 에너지로 일어나는 자연재해를 무엇이라고 할까?","acceptedAnswer":{"@type":"Answer","text":"지형적 재해(지질 재해)"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s015","text":"인간을 자연의 주인으로 보고, 자연을 인간의 필요에 따라 이용할 수 있는 도구로 여기는 자연관은?","acceptedAnswer":{"@type":"Answer","text":"인간 중심주의"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s016","text":"인간을 생태계의 한 구성원으로 보고, 생태계 전체의 균형과 조화를 중시하는 자연관은?","acceptedAnswer":{"@type":"Answer","text":"생태 중심주의"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s017","text":"화석 연료 사용 증가로 대기 중 온실가스가 늘어나 지구의 평균 기온이 올라가는 현상은?","acceptedAnswer":{"@type":"Answer","text":"지구 온난화"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-2.html#s018","text":"지구 온난화를 막기 위해 2015년에 채택되어 선진국과 개발 도상국 모두 온실가스 감축에 참여하기로 한 협정은?","acceptedAnswer":{"@type":"Answer","text":"파리 협정"}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 새벽반</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>

@@ -35,8 +35,8 @@ const QUESTIONS_PER_ROUND = 10;
 const REVIEW_PER_ROUND = 20;
 
 // 약점이라고 판단하려면 그 단원에서 최소 몇 문제는 풀어봐야 해요.
-// 1~2문제로 "약점"이라고 하면 우연히 틀린 걸 약점으로 오해하게 돼요.
-const MIN_SEEN_FOR_WEAK = 3;
+// 2~3문제로 "약점"이라고 하면 우연히 틀린 걸 약점으로 오해하게 돼요. 5문제는 풀어야 믿을 만해요.
+const MIN_SEEN_FOR_WEAK = 5;
 
 // 간격 반복: 틀린 문제를 1일 → 3일 → 7일 뒤에 다시 내줘요.
 // 사람은 잊어버리기 직전에 다시 볼 때 가장 오래 기억해요.
@@ -558,7 +558,8 @@ function fillUnits(st, count) {
 
 // -------------------------------------------------------------
 // 내 시험 과목: 오늘의 학습에 섞어 넣을 과목들.
-// 처음엔 문제가 있는 과목 전부. 사용자가 끄고 켤 수 있어요(최소 1과목).
+// 처음엔 필수 과목만. 고졸 검고는 선택 과목(도덕·기술·가정 등) 중 하나만 보니까
+// 둘 다 넣으면 계획이 길어지고 안 볼 과목까지 섞여요. 선택 과목은 직접 하나 골라요(최소 1과목).
 // -------------------------------------------------------------
 function readySubjects() {
   return state.config.subjects.filter((s) => s.file);
@@ -567,7 +568,9 @@ function getMySubjects() {
   const ready = readySubjects();
   const saved = load("mySubjects", null);
   const mine = Array.isArray(saved) ? ready.filter((s) => saved.includes(s.id)) : [];
-  return mine.length ? mine : ready;
+  if (mine.length) return mine;
+  const required = ready.filter((s) => !s.elective);
+  return required.length ? required : ready;
 }
 
 // -------------------------------------------------------------
@@ -728,7 +731,9 @@ function renderToday(entries) {
     chip.textContent = s.name;
     chip.setAttribute("aria-pressed", String(on));
     chip.addEventListener("click", () => {
-      const next = on ? mine.filter((id) => id !== s.id) : mine.concat(s.id);
+      // 선택 과목은 하나만: 새로 켜면 다른 선택 과목은 꺼져요.
+      const others = s.elective ? mine.filter((id) => !readySubjects().some((r) => r.id === id && r.elective)) : mine;
+      const next = on ? mine.filter((id) => id !== s.id) : others.concat(s.id);
       if (!next.length) return;
       save("mySubjects", next);
       renderHome();
@@ -1162,6 +1167,12 @@ function renderQuestion() {
       .replace("{subject}", encodeURIComponent(q._sname))
       .replace("{id}", encodeURIComponent(q.id));
   }
+  // 개념 정리 링크: guide/<과목>-<단원 번호>.html#<문제 번호> (tool/build_guide.py가 만드는 주소)
+  const guide = $("guide-link");
+  const gSubject = state.config.subjects.find((s) => s.id === q._sid);
+  const gUnit = gSubject ? (gSubject.units || []).findIndex((u) => u.name === q.unit) : -1;
+  guide.hidden = gUnit < 0;
+  if (gUnit >= 0) guide.href = "guide/" + q._sid + "-" + (gUnit + 1) + ".html#" + encodeURIComponent(q.id);
   // 문제 번호 표시: 제보할 때 이 번호를 보고 적으면 돼요.
   $("report-id").textContent = q._sname + " · 문제 번호 " + q.id;
 

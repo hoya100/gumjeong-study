@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=38">
+  <link rel="stylesheet" href="../style.css?v=39">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"사회","item":"https://hoya100.github.io/gumjeong-study/guide/social.html"},{"@type":"ListItem","position":4,"name":"사회 정의와 불평등","item":"https://hoya100.github.io/gumjeong-study/guide/social-6.html"}]},{"@type":"Quiz","name":"검정고시 사회 사회 정의와 불평등 개념 정리","about":{"@type":"Thing","name":"사회 사회 정의와 불평등"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s046","text":"롤스가 정의의 원칙을 도출하기 위해 가정한, 자신의 처지를 모르는 상태를 무엇이라고 할까?","acceptedAnswer":{"@type":"Answer","text":"무지의 베일"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s047","text":"사회적·경제적 불평등은 최소 수혜자에게 최대 이익이 될 때만 허용된다는 롤스의 원칙은?","acceptedAnswer":{"@type":"Answer","text":"차등의 원칙"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s048","text":"노직이 주장한 정의관으로, 정당한 절차를 거쳐 얻은 재산에 대해서는 개인이 절대적 권리를 가진다고 보는 것은?","acceptedAnswer":{"@type":"Answer","text":"소유 권리 이론(자유 지상주의)"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s049","text":"개인은 공동체 속에서 정체성을 형성하므로 공동선과 공동체에 대한 책임을 중시해야 한다고 보는 입장은?","acceptedAnswer":{"@type":"Answer","text":"공동체주의"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s050","text":"분배 기준 중 각자의 업적에 따라 분배하는 것의 장점은?","acceptedAnswer":{"@type":"Answer","text":"생산성을 높이는 동기를 줄 수 있다."}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s051","text":"도시 내부에서 소득 수준에 따라 주거 지역이 나뉘어 나타나는 현상은?","acceptedAnswer":{"@type":"Answer","text":"주거지 분리"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s052","text":"낙후된 도심이 개발되면서 임대료가 올라 원래 살던 주민이나 상인이 밀려나는 현상은?","acceptedAnswer":{"@type":"Answer","text":"젠트리피케이션"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s053","text":"사회적 약자에게 혜택을 주어 차별로 생긴 불이익을 보상하려는 정책은?","acceptedAnswer":{"@type":"Answer","text":"적극적 우대 조치"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-6.html#s054","text":"도시와 농촌, 수도권과 비수도권처럼 지역 간 발전 차이를 줄이려는 정책으로 알맞은 것은?","acceptedAnswer":{"@type":"Answer","text":"공공 기관을 지방으로 옮긴다."}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 새벽반</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>

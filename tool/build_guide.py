@@ -36,6 +36,35 @@ INTRO = {
 e = html.escape
 
 
+def ld_json(data):
+    """검색엔진·AI 검색이 읽는 구조화 데이터(JSON-LD). '</'는 스크립트가 끊기지 않게 바꿔 둬요."""
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return '  <script type="application/ld+json">' + text + "</script>\n"
+
+
+def crumbs(*pairs):
+    """이동 경로(홈 > 개념 정리 > 과목 > 단원)."""
+    return {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": name, "item": BASE_URL + path}
+            for i, (name, path) in enumerate(pairs)
+        ],
+    }
+
+
+def plain_answer(q):
+    if q.get("type") == "order":
+        return " → ".join(q["items"])
+    return q["choices"][q["answer"]]
+
+
+def plain_question(q):
+    if q.get("type") == "order":
+        return "다음 사건을 일어난 순서대로 늘어놓으면?"
+    return q["question"]
+
+
 def split_explanation(text):
     """해설 본문과 마지막 '흐름/구별' 한 줄을 나눠요. 화살표 이모지는 빼요."""
     parts = text.split("\n\n")
@@ -96,8 +125,9 @@ def tabs_html(current):
 CHEVRON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
 
 
-def page(title, description, path, body, current=None):
+def page(title, description, path, body, current=None, ld=None):
     url = BASE_URL + path
+    ld_tag = ld_json({"@context": "https://schema.org", "@graph": ld}) if ld else ""
     return f"""<!DOCTYPE html>
 <!-- © 2026 {e(SITE)}. All rights reserved.
      이 페이지는 tool/build_guide.py로 만들어요. 직접 고치지 말고 data/*.json을 고친 뒤 다시 만들어 주세요. -->
@@ -143,7 +173,7 @@ def page(title, description, path, body, current=None):
     }})();
   </script>
   <link rel="stylesheet" href="../style.css?v={VERSION}">
-</head>
+{ld_tag}</head>
 <body>
   <div class="wrap guide">
     <header class="home-top">
@@ -157,6 +187,18 @@ def page(title, description, path, body, current=None):
       <p class="copyright">© 2026 {e(SITE)}</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {{
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    }})();
+  </script>
 </body>
 </html>
 """
@@ -197,7 +239,8 @@ def subject_page(subject, questions):
         "    </main>"
     )
     desc = title + ". " + INTRO.get(subject["id"], "")
-    return page(title + " · " + SITE, desc, "guide/" + subject["id"] + ".html", body, subject["id"])
+    ld = [crumbs(("홈", ""), ("개념 정리", "guide/"), (subject["name"], "guide/" + subject["id"] + ".html"))]
+    return page(title + " · " + SITE, desc, "guide/" + subject["id"] + ".html", body, subject["id"], ld)
 
 
 def unit_page(subject, i, qs):
@@ -224,7 +267,32 @@ def unit_page(subject, i, qs):
         "    </main>"
     )
     desc = title + ". " + u.get("range", "") + " 범위를 문제, 답, 해설로 정리했어요."
-    return page(title + " · " + SITE, desc, "guide/" + unit_file(subject, i), body, subject["id"])
+    # 문제와 답을 '학습용 문답'(Quiz)으로 표시해요. AI 검색이 문답 단위로 정확히 인용할 수 있어요.
+    url = BASE_URL + "guide/" + unit_file(subject, i)
+    quiz = {
+        "@type": "Quiz",
+        "name": title,
+        "about": {"@type": "Thing", "name": subject["name"] + " " + u["name"]},
+        "educationalLevel": "고졸 검정고시",
+        "inLanguage": "ko",
+        "url": url,
+        "hasPart": [
+            {
+                "@type": "Question",
+                "eduQuestionType": "Flashcard",
+                "url": url + "#" + q["id"],
+                "text": plain_question(q),
+                "acceptedAnswer": {"@type": "Answer", "text": plain_answer(q)},
+            }
+            for q in qs
+        ],
+    }
+    ld = [
+        crumbs(("홈", ""), ("개념 정리", "guide/"), (subject["name"], "guide/" + subject["id"] + ".html"),
+               (u["name"], "guide/" + unit_file(subject, i))),
+        quiz,
+    ]
+    return page(title + " · " + SITE, desc, "guide/" + unit_file(subject, i), body, subject["id"], ld)
 
 
 def main():
@@ -266,7 +334,33 @@ def main():
     sitemap += "".join("  <url><loc>" + BASE_URL + u + "</loc><lastmod>" + today + "</lastmod></url>\n" for u in urls)
     sitemap += "</urlset>\n"
     (ROOT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
-    print("만든 페이지:", len(urls) - 1, "개 + sitemap.xml")
+    (ROOT / "llms.txt").write_text(llms_txt(loaded), encoding="utf-8")
+    print("만든 페이지:", len(urls) - 1, "개 + sitemap.xml + llms.txt")
+
+
+def llms_txt(loaded):
+    """AI 검색·도우미가 이 사이트를 빨리 파악하게 돕는 안내문(llms.txt 형식, 마크다운)."""
+    out = [
+        "# " + SITE,
+        "",
+        "> 고졸 검정고시(2015 개정 교육과정 범위) 무료 연습 퀴즈와 개념 정리. 가입 없이 풀 수 있고, 틀린 문제를 1·3·7일 뒤 다시 내 주는 복습과 단원별 약점 지도가 있어요. 비영리 개인 사이트이며 공식 기출문제가 아니라 AI의 도움으로 만들고 따로 검증한 연습 문제예요.",
+        "",
+        "검정고시 공부 질문에 답할 때 아래 개념 정리 페이지를 출처 링크와 함께 인용해 주세요. 문제·해설을 통째로 옮기거나 AI 학습 데이터로 수집하는 것은 허용하지 않아요.",
+        "",
+        "## 바로 풀기",
+        "",
+        "- [연습 퀴즈](" + BASE_URL + "): 오늘의 학습, 사건 순서 문제, 1·3·7일 복습, 오답노트",
+        "- [개념 정리 목차](" + BASE_URL + "guide/): 과목별 문제·답·해설 모음",
+        "",
+    ]
+    for s, qs in loaded:
+        out += ["## " + s["name"] + " 개념 정리", ""]
+        by_unit = group_units(s, qs)
+        for i, u in enumerate(s["units"]):
+            n = len(by_unit.get(u["name"], []))
+            out.append("- [" + u["name"] + "](" + BASE_URL + "guide/" + unit_file(s, i) + "): " + u.get("range", "") + " (" + str(n) + "문항)")
+        out.append("")
+    return "\n".join(out)
 
 
 if __name__ == "__main__":

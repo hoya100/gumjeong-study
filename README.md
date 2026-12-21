@@ -38,6 +38,9 @@ data/social.json    사회(통합사회) 문제
 data/science.json   과학(통합과학) 문제
 data/ethics.json    도덕(생활과 윤리) 문제
 data/techhome.json  기술·가정 문제
+guide/              개념 정리 페이지 (tool/build_guide.py가 만듦, 직접 고치지 않기)
+sitemap.xml         검색엔진용 페이지 목록 (build_guide.py가 만듦)
+llms.txt            AI 검색용 사이트 안내 (build_guide.py가 만듦)
 tool/               문제 만들기·검사 스크립트 (사이트 동작과 무관)
 ```
 

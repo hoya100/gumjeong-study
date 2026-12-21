@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=38">
+  <link rel="stylesheet" href="../style.css?v=39">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"수학","item":"https://hoya100.github.io/gumjeong-study/guide/math.html"},{"@type":"ListItem","position":4,"name":"도형의 방정식","item":"https://hoya100.github.io/gumjeong-study/guide/math-3.html"}]},{"@type":"Quiz","name":"검정고시 수학 도형의 방정식 개념 정리","about":{"@type":"Thing","name":"수학 도형의 방정식"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m011","text":"두 점 A(1, 2), B(4, 6) 사이의 거리는?","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m012","text":"두 점 (2, 3), (6, 7)을 이은 선분의 중점의 좌표는?","acceptedAnswer":{"@type":"Answer","text":"(4, 5)"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m013","text":"기울기가 2이고 y절편이 −1인 직선의 방정식은?","acceptedAnswer":{"@type":"Answer","text":"y = 2x − 1"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m014","text":"원 (x − 1)² + (y + 2)² = 9의 중심의 좌표와 반지름의 길이는?","acceptedAnswer":{"@type":"Answer","text":"중심 (1, −2), 반지름 3"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m015","text":"점 (3, 2)를 x축에 대하여 대칭이동한 점의 좌표는?","acceptedAnswer":{"@type":"Answer","text":"(3, −2)"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m041","text":"두 점 (1, 1), (3, 5)를 지나는 직선의 기울기는?","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m042","text":"원점 O와 점 (3, 4) 사이의 거리는?","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m043","text":"중심이 원점이고 반지름의 길이가 2인 원의 방정식은?","acceptedAnswer":{"@type":"Answer","text":"x² + y² = 4"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m044","text":"직선 y = 2x + 1에 평행하고 원점을 지나는 직선의 방정식은?","acceptedAnswer":{"@type":"Answer","text":"y = 2x"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m045","text":"점 (2, −3)을 원점에 대하여 대칭이동한 점의 좌표는?","acceptedAnswer":{"@type":"Answer","text":"(−2, 3)"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m069","text":"원 x² + y² − 4x + 6y = 0의 중심의 좌표는?","acceptedAnswer":{"@type":"Answer","text":"(2, −3)"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m070","text":"점 (1, 2)를 x축의 방향으로 3만큼, y축의 방향으로 −1만큼 평행이동한 점의 좌표는?","acceptedAnswer":{"@type":"Answer","text":"(4, 1)"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-3.html#m071","text":"원점과 직선 3x + 4y − 10 = 0 사이의 거리는?","acceptedAnswer":{"@type":"Answer","text":"2"}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 새벽반</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>

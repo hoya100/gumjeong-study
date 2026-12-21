@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=38">
+  <link rel="stylesheet" href="../style.css?v=39">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"수학","item":"https://hoya100.github.io/gumjeong-study/guide/math.html"},{"@type":"ListItem","position":4,"name":"함수","item":"https://hoya100.github.io/gumjeong-study/guide/math-5.html"}]},{"@type":"Quiz","name":"검정고시 수학 함수 개념 정리","about":{"@type":"Thing","name":"수학 함수"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m021","text":"함수 f(x) = 2x + 3에 대하여 f(2)의 값은?","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m022","text":"두 함수 f(x) = x + 1, g(x) = 2x에 대하여 (g∘f)(1)의 값은?","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m023","text":"함수 f(x) = 2x − 4의 역함수는?","acceptedAnswer":{"@type":"Answer","text":"f⁻¹(x) = x/2 + 2"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m024","text":"정의역의 서로 다른 원소에 공역의 서로 다른 원소가 대응하고, 치역과 공역이 같은 함수는?","acceptedAnswer":{"@type":"Answer","text":"일대일대응"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m025","text":"유리함수 y = 1/(x − 2) + 3의 그래프의 점근선의 방정식은?","acceptedAnswer":{"@type":"Answer","text":"x = 2, y = 3"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m051","text":"함수 f(x) = x² − 1에 대하여 f(−2)의 값은?","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m052","text":"함수 f(x) = 3x + 1에 대하여 f⁻¹(7)의 값은?","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m053","text":"함수 y = √(x − 1) + 2의 정의역은?","acceptedAnswer":{"@type":"Answer","text":"x ≥ 1"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m054","text":"정의역의 모든 원소 x에 대하여 f(x) = x인 함수를 무엇이라고 하나요?","acceptedAnswer":{"@type":"Answer","text":"항등함수"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m055","text":"두 함수 f(x) = x + 2, g(x) = x²에 대하여 (f∘g)(3)의 값은?","acceptedAnswer":{"@type":"Answer","text":"11"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m075","text":"정의역이 실수 전체인 함수 f(x) = x² + 1의 치역은?","acceptedAnswer":{"@type":"Answer","text":"{y | y ≥ 1}"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m076","text":"함수 y = 1/x의 그래프를 x축의 방향으로 1만큼, y축의 방향으로 2만큼 평행이동한 그래프의 식은?","acceptedAnswer":{"@type":"Answer","text":"y = 1/(x − 1) + 2"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/math-5.html#m077","text":"두 함수 f(x) = 2x, g(x) = x − 3에 대하여 (g∘f)(x)는?","acceptedAnswer":{"@type":"Answer","text":"2x − 3"}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 새벽반</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>
