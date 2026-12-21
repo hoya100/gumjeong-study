@@ -470,8 +470,7 @@ function renderDday() {
   const el = $("dday");
   $("exam-date-input").value = date;
   if (!date) {
-    // 아주 좁은 폰에서는 CSS가 " 설정"을 숨겨 머리줄 자리를 아껴요.
-    el.innerHTML = '시험일<span class="dday-more"> 설정</span>';
+    el.textContent = "시험일 설정";
     el.classList.add("empty");
     return;
   }
