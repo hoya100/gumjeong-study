@@ -204,109 +204,210 @@ function showScreen(name) {
 
 // -------------------------------------------------------------
 // 첫 방문 둘러보기
-// 화면에서 눌러야 할 곳을 하나씩 밝혀 보여줘요. 안 보이는 칸(예: 순서 문제가 없는 날)은 건너뛰어요.
-const TOUR_STEPS = [
-  { el: "today-start", title: "여기서 시작해요", body: "하루 목표를 10문제씩 나눠 풀어요. 과목은 골고루 섞여요." },
-  { el: "flow-today", title: "오늘의 순서 문제", body: "사건 4개를 일어난 순서대로 눌러요. 날마다 바뀌어요." },
-  { el: "tools", title: "틀린 문제는 다시 나와요", body: "오답노트에 모였다가 1·3·7일 뒤에 복습으로 나와요. 단원별 정답률로 약한 단원도 찾아줘요." },
-];
+// 화면마다 처음 한 번 떠요. 두 가지 방식을 섞어 써요.
+//   spot: 핵심 칸 하나를 통째로 밝히고 말풍선으로 설명 (하나씩 넘김)
+//   map : 부속 기능 여러 개를 한 장에 화살표로 한꺼번에 소개
+// 둘러보는 동안은 화면을 눌러도 아무 일도 안 일어나요. 설명하던 칸을 눌러 다른 화면으로 가 버리면
+// 설명이 끊기기 때문이에요. 다시 보려면 홈 위쪽 ? 버튼을 눌러요.
+// -------------------------------------------------------------
+const TOURS = {
+  home: [
+    { kind: "spot", els: ["today-card"], title: "오늘의 학습",
+      body: "오늘 풀 문제를 과목별로 골고루 짜 둔 계획이에요. 칸 아래 '오늘 계획대로 시작'을 누르면 10문제씩 풀어요." },
+    { kind: "spot", els: ["flow-today"], title: "오늘의 순서 문제",
+      body: "한국사 사건 4개를 일어난 순서대로 맞혀요. 날마다 새 문제가 나와요." },
+    { kind: "spot", els: ["tools-title", "tools"], title: "복습과 약점",
+      body: "틀린 문제는 오답노트에 모였다가 1·3·7일 뒤에 복습으로 다시 나와요. 약점 지도는 단원별 정답률을 보여줘요." },
+    { kind: "spot", els: ["ready-title", "ready-list"], title: "과목별로 풀기",
+      body: "과목을 고르면 단원별로 골라 풀거나, 그 과목 오답만 다시 풀 수 있어요." },
+    { kind: "map", title: "그 밖의 기능", body: "이 설명은 위쪽 ? 버튼으로 언제든 다시 볼 수 있어요.", top: true, marks: [
+      { el: "help-btn", text: "사용법 다시 보기", side: "left", drop: 30 },
+      { el: "theme-btn", text: "밝은 화면 / 어두운 화면", side: "left", drop: 66 },
+      { el: "dday-btn", text: "시험일을 넣으면 D-day가 떠요", side: "left", drop: 102 },
+      { el: "goal-toggle", text: "하루 목표 문제 수와 과목 바꾸기", side: "left", drop: 34, up: true },
+    ] },
+  ],
+  subject: [
+    { kind: "map", title: "과목 화면", top: true, marks: [
+      { el: "subject-overview", text: "이 과목에서 푼 문제, 정답률, 오답 수", side: "right", drop: 30 },
+      { el: "unit-list", first: "button.unit-row", text: "단원을 누르면 그 단원만 풀어요. 점 색이 정답률이에요", side: "right", drop: 30 },
+      { el: "subject-wrong-btn", text: "이 과목 오답만 다시", side: "right", drop: 64, up: true },
+      { el: "subject-all-btn", text: "이 과목 아무 단원이나 10문제", side: "left", drop: 30, up: true },
+    ] },
+  ],
+  quiz: [
+    { kind: "map", title: "문제 화면", top: true, marks: [
+      { el: "quit-btn", text: "그만 풀고 나가기", side: "right", drop: 30 },
+      { el: "quiz-progress", text: "지금 몇 번째 문제인지", side: "left", drop: 30 },
+      { el: "dont-know", text: "모르면 찍지 말고 눌러요. 복습에 넣어 줘요", side: "right", drop: 30, up: true },
+    ] },
+  ],
+};
 let tour = null;
 
-function startTour() {
-  if (tour || $("screen-home").hidden) return;
-  const steps = TOUR_STEPS.filter((s) => {
-    const el = $(s.el);
-    return el && el.getClientRects().length > 0 && el.offsetHeight > 0;
+function isShown(el) {
+  return el && el.getClientRects().length > 0 && el.offsetHeight > 0;
+}
+// 여러 칸(제목+목록 등)을 하나로 묶은 사각형. first면 목록의 첫 줄만.
+function tourRect(ids, first) {
+  let box = null;
+  ids.forEach((id) => {
+    let el = $(id);
+    if (el && first) el = el.querySelector(first);
+    if (!isShown(el)) return;
+    const r = el.getBoundingClientRect();
+    box = box
+      ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) }
+      : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   });
+  return box && { x: box.left, y: box.top, w: box.right - box.left, h: box.bottom - box.top };
+}
+function roundRectPath(x, y, w, h, rad) {
+  rad = Math.min(rad, h / 2, w / 2);
+  return "M" + (x + rad) + " " + y + "H" + (x + w - rad) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + rad) +
+    "V" + (y + h - rad) + "Q" + (x + w) + " " + (y + h) + " " + (x + w - rad) + " " + (y + h) +
+    "H" + (x + rad) + "Q" + x + " " + (y + h) + " " + x + " " + (y + h - rad) +
+    "V" + (y + rad) + "Q" + x + " " + y + " " + (x + rad) + " " + y + "Z";
+}
+
+// 처음 온 사람에게만, 화면마다 한 번.
+function maybeTour(name) {
+  if (state.veteran || load("tour." + name, false)) return;
+  requestAnimationFrame(() => startTour(name));
+}
+
+function startTour(name) {
+  if (tour) return;
+  // 안 보이는 칸(예: 순서 문제가 없는 날)은 건너뛰어요.
+  const steps = TOURS[name].filter((s) =>
+    s.kind === "spot" ? Boolean(tourRect(s.els)) : s.marks.some((m) => isShown($(m.el))));
   if (!steps.length) return;
 
-  const shade = document.createElement("div");
-  shade.className = "tour-shade";
-  const ring = document.createElement("div");
-  ring.className = "tour-ring";
-  const tip = document.createElement("div");
-  tip.className = "tour-tip";
-  tip.setAttribute("role", "dialog");
-  tip.setAttribute("aria-labelledby", "tour-title");
-  tip.tabIndex = -1;
-  tip.innerHTML =
+  const layer = document.createElement("div");
+  layer.className = "tour";
+  layer.innerHTML =
+    '<div class="tour-shade"></div><div class="tour-block"></div><div class="tour-marks"></div>' +
+    '<div class="tour-tip" role="dialog" aria-labelledby="tour-title" tabindex="-1">' +
     '<p class="tour-count"></p><p class="tour-title" id="tour-title"></p><p class="tour-body"></p>' +
-    '<div class="tour-actions"><button class="tour-skip">건너뛰기</button><button class="tour-next">다음</button></div>';
-  document.body.append(shade, ring, tip);
+    '<div class="tour-actions"><button class="tour-skip">건너뛰기</button><button class="tour-next">다음</button></div></div>';
+  document.body.appendChild(layer);
 
   const onKey = (e) => { if (e.key === "Escape") endTour(); };
-  const onMove = () => placeTour();
-  tour = { steps, i: 0, shade, ring, tip, onKey, onMove, last: "" };
-  // 글꼴이 늦게 뜨거나 위쪽 칸 높이가 바뀌면 스크롤 없이도 버튼이 움직여요. 매 프레임 위치를 보고 바뀌었을 때만 다시 맞춰요.
-  const follow = () => {
-    if (!tour) return;
-    const r = $(tour.steps[tour.i].el).getBoundingClientRect();
-    const key = [r.left, r.top, r.width, r.height, window.innerWidth, window.innerHeight].join();
-    if (key !== tour.last) placeTour();
-    requestAnimationFrame(follow);
-  };
-  tip.querySelector(".tour-skip").addEventListener("click", endTour);
-  tip.querySelector(".tour-next").addEventListener("click", () => {
+  tour = { name, steps, i: 0, layer, onKey, last: "" };
+  layer.querySelector(".tour-skip").addEventListener("click", endTour);
+  layer.querySelector(".tour-next").addEventListener("click", () => {
     if (tour.i < tour.steps.length - 1) { tour.i++; showTourStep(); } else endTour();
   });
   document.addEventListener("keydown", onKey);
-  window.addEventListener("resize", onMove);
-  window.addEventListener("scroll", onMove, { passive: true });
+  // 글꼴이 늦게 뜨거나, 스크롤하거나, 화면 크기가 바뀌면 위치를 다시 맞춰요.
+  const follow = () => {
+    if (!tour) return;
+    if (tourKey() !== tour.last) placeTour();
+    requestAnimationFrame(follow);
+  };
   showTourStep();
   requestAnimationFrame(follow);
 }
 
-function showTourStep() {
+function tourKey() {
   const s = tour.steps[tour.i];
-  const last = tour.i === tour.steps.length - 1;
-  tour.tip.querySelector(".tour-count").textContent = (tour.i + 1) + " / " + tour.steps.length;
-  tour.tip.querySelector(".tour-title").textContent = s.title;
-  tour.tip.querySelector(".tour-body").textContent = s.body;
-  tour.tip.querySelector(".tour-next").textContent = last ? "알겠어요" : "다음";
-  tour.tip.querySelector(".tour-skip").hidden = last;
-  $(s.el).scrollIntoView({ block: "center" });
-  placeTour();
-  // 말풍선 자체에 초점을 둬요. 버튼에 바로 두면 처음부터 굵은 초점 테두리가 보여서요. Tab을 누르면 버튼으로 가요.
-  tour.tip.focus({ preventScroll: true });
+  const rects = s.kind === "spot" ? [tourRect(s.els)] : s.marks.map((m) => tourRect([m.el], m.first));
+  return JSON.stringify(rects) + window.innerWidth + "x" + window.innerHeight;
 }
 
-// 구멍 위치와 말풍선 위치를 다시 계산해요. 화면을 돌리거나 스크롤해도 따라가요.
-function placeTour() {
-  if (!tour) return;
-  const pad = 6;
-  const r = $(tour.steps[tour.i].el).getBoundingClientRect();
-  tour.last = [r.left, r.top, r.width, r.height, window.innerWidth, window.innerHeight].join();
-  const x = r.left - pad, y = r.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
-  const W = window.innerWidth, H = window.innerHeight, rad = Math.min(14, h / 2);
-  // 화면 전체 사각형에서 둥근 사각형 하나를 빼서(evenodd) 그 자리만 덮지 않아요.
-  tour.shade.style.clipPath = "path(evenodd, 'M0 0H" + W + "V" + H + "H0Z" +
-    "M" + (x + rad) + " " + y + "H" + (x + w - rad) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + rad) +
-    "V" + (y + h - rad) + "Q" + (x + w) + " " + (y + h) + " " + (x + w - rad) + " " + (y + h) +
-    "H" + (x + rad) + "Q" + x + " " + (y + h) + " " + x + " " + (y + h - rad) +
-    "V" + (y + rad) + "Q" + x + " " + y + " " + (x + rad) + " " + y + "Z')";
-  Object.assign(tour.ring.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+function showTourStep() {
+  const s = tour.steps[tour.i];
+  const tip = tour.layer.querySelector(".tour-tip");
+  const last = tour.i === tour.steps.length - 1;
+  tip.classList.toggle("map", s.kind === "map");
+  tip.querySelector(".tour-count").textContent = tour.steps.length > 1 ? (tour.i + 1) + " / " + tour.steps.length : "";
+  tip.querySelector(".tour-title").textContent = s.title;
+  tip.querySelector(".tour-body").textContent = s.body || "";
+  tip.querySelector(".tour-body").hidden = !s.body;
+  tip.querySelector(".tour-next").textContent = last ? "알겠어요" : "다음";
+  tip.querySelector(".tour-skip").hidden = last;
 
-  const tip = tour.tip;
-  const tw = Math.min(W - 40, Math.max(w, 320));
-  tip.style.width = tw + "px";
-  tip.style.left = Math.max(20, Math.min(x, W - tw - 20)) + "px";
-  const th = tip.offsetHeight, gap = 12;
-  let top;
-  if (y - gap - th >= 12) top = y - gap - th;                 // 위에 자리가 있으면 위
-  else if (y + h + gap + th <= H - 12) top = y + h + gap;     // 아니면 아래
-  else top = H - th - 12;                                     // 칸이 화면보다 크면 화면 아래쪽에
-  tip.style.top = top + "px";
+  if (s.kind === "spot") {
+    // 칸과 말풍선이 한 화면에 같이 들어오게 스크롤해요. 말풍선은 칸 위에.
+    tip.style.width = Math.min(window.innerWidth - 40, Math.max(tourRect(s.els).w, 320)) + "px";
+    const r = tourRect(s.els), th = tip.offsetHeight, H = window.innerHeight, gap = 14, pad = 8;
+    const total = th + gap + r.h + pad * 2;
+    const want = total <= H - 24 ? (H - total) / 2 + th + gap + pad : 12 + pad;
+    window.scrollTo(0, window.scrollY + r.y - want);
+  } else if (s.top) {
+    window.scrollTo(0, 0);
+  }
+  tour.layer.querySelector(".tour-marks").innerHTML = "";
+  tour.last = "";
+  placeTour();
+  tip.focus({ preventScroll: true });
+}
+
+function placeTour() {
+  const s = tour.steps[tour.i];
+  tour.last = tourKey();
+  const W = window.innerWidth, H = window.innerHeight;
+  const tip = tour.layer.querySelector(".tour-tip");
+  const marks = tour.layer.querySelector(".tour-marks");
+  const pad = s.kind === "spot" ? 8 : 5;
+  const holes = (s.kind === "spot" ? [{ r: tourRect(s.els) }] : s.marks.map((m) => ({ m, r: tourRect([m.el], m.first) })))
+    .filter((h) => h.r)
+    .map((h) => Object.assign(h, { x: h.r.x - pad, y: h.r.y - pad, w: h.r.w + pad * 2, h: h.r.h + pad * 2 }));
+
+  // 화면 전체에서 설명하는 칸만 빼서(evenodd) 그 자리만 덮지 않아요.
+  tour.layer.querySelector(".tour-shade").style.clipPath =
+    "path(evenodd, 'M0 0H" + W + "V" + H + "H0Z" + holes.map((h) => roundRectPath(h.x, h.y, h.w, h.h, 14)).join("") + "')";
+
+  let html = holes.map((h) =>
+    '<div class="tour-ring' + (s.kind === "map" ? " dashed" : "") + '" style="left:' + h.x + "px;top:" + h.y + "px;width:" + h.w + "px;height:" + h.h + 'px"></div>').join("");
+  let svg = "";
+  if (s.kind === "map") {
+    // 칸에서 위나 아래로 짧은 선을 긋고, 선 끝 옆에 설명을 둬요.
+    holes.forEach((h) => {
+      const m = h.m;
+      const cx = Math.round(Math.max(24, Math.min(W - 24, m.side === "right" ? h.x + Math.min(28, h.w / 2) : h.x + h.w / 2)));
+      const y0 = m.up ? h.y - 3 : h.y + h.h + 3;
+      const y1 = m.up ? y0 - m.drop : y0 + m.drop;
+      svg += '<path d="M' + cx + " " + y1 + "L" + cx + " " + y0 + '"/>' +
+        '<path d="M' + (cx - 4) + " " + (y0 + (m.up ? -6 : 6)) + "L" + cx + " " + y0 + "L" + (cx + 4) + " " + (y0 + (m.up ? -6 : 6)) + '"/>';
+      const pos = m.side === "right"
+        ? "left:" + (cx + 8) + "px;max-width:" + (W - cx - 20) + "px"
+        : "right:" + (W - cx + 8) + "px;max-width:" + (cx - 20) + "px";
+      html += '<p class="tour-label ' + m.side + '" style="' + pos + ";top:" + y1 + 'px">' + escapeHtml(m.text) + "</p>";
+    });
+    html += '<svg class="tour-arrows" width="' + W + '" height="' + H + '">' + svg + "</svg>";
+  }
+  marks.innerHTML = html;
+
+  // 말풍선 자리
+  const gap = 14, th = tip.offsetHeight;
+  if (s.kind === "spot") {
+    const h = holes[0];
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(20, Math.min(h.x, W - tw - 20)) + "px";
+    let top;
+    if (h.y - gap - th >= 12) top = h.y - gap - th;
+    else if (h.y + h.h + gap + th <= H - 12) top = h.y + h.h + gap;
+    else top = H - th - 12;
+    tip.style.top = top + "px";
+  } else {
+    tip.style.width = Math.min(W - 40, 360) + "px";
+    tip.style.left = (W - tip.offsetWidth) / 2 + "px";
+    // 설명 상자는 밝힌 칸이나 화살표 설명을 가리지 않는 자리에 둬요. 아래 → 가운데 → 위에서부터 빈 곳 순서.
+    const busy = holes.map((h) => ({ top: h.y, bottom: h.y + h.h }))
+      .concat(Array.from(marks.querySelectorAll(".tour-label")).map((l) => l.getBoundingClientRect()));
+    const free = (t) => busy.every((b) => t + th + 8 < b.top || t - 8 > b.bottom);
+    const tries = [H - th - 20, (H - th) / 2];
+    for (let t = 12; t < H - th; t += 16) tries.push(t);
+    tip.style.top = (tries.find(free) ?? H - th - 20) + "px";
+  }
 }
 
 function endTour() {
   if (!tour) return;
-  save("tourDone", true);
-  tour.shade.remove();
-  tour.ring.remove();
-  tour.tip.remove();
+  save("tour." + tour.name, true);
+  tour.layer.remove();
   document.removeEventListener("keydown", tour.onKey);
-  window.removeEventListener("resize", tour.onMove);
-  window.removeEventListener("scroll", tour.onMove);
   tour = null;
 }
 
@@ -708,10 +809,9 @@ async function renderHome() {
   renderTools(info, entries);
   await renderFlowToday(info);
 
-  // 처음 온 사람 둘러보기: 한 번 닫았거나, 예전 안내 카드를 닫았거나, 10문제 넘게 풀었으면 안 띄워요.
-  if (!load("tourDone", false) && load("guideClosed", false) !== true && info.seen < 10) {
-    requestAnimationFrame(startTour);
-  }
+  // 처음 온 사람 둘러보기: 예전 안내 카드를 닫았거나 10문제 넘게 푼 사람은 이미 아는 사람이라 안 띄워요.
+  if (state.veteran === undefined) state.veteran = load("guideClosed", false) === true || info.seen >= 10;
+  maybeTour("home");
 
   // 신뢰 카드
   $("about-text").textContent = state.config.about || "";
@@ -904,6 +1004,7 @@ async function openSubject(subject) {
   wrongBtn.textContent = wrongCount ? "오답노트 " + wrongCount : "오답 없음";
 
   showScreen("subject");
+  maybeTour("subject");
 }
 
 // -------------------------------------------------------------
@@ -987,6 +1088,7 @@ function startRound(mode, unit, pool, limit) {
   state.roundWrong = [];
   renderQuestion();
   showScreen("quiz");
+  maybeTour("quiz");
 }
 
 // 오늘의 학습: 계획표 순서 그대로 문제를 모아요.
@@ -1542,10 +1644,9 @@ async function init() {
   });
   renderThemeBtn();
   on("dont-know", "click", dontKnow);
-  on("tour-again", "click", () => {
-    window.scrollTo(0, 0);
-    startTour();
-  });
+  const tourAgain = () => { window.scrollTo(0, 0); startTour("home"); };
+  on("help-btn", "click", tourAgain);
+  on("tour-again", "click", tourAgain);
 
   // 일부 컴퓨터 브라우저는 숨긴 날짜칸을 눌러도 달력이 안 열려요.
   // 그래서 직접 달력을 열어달라고 요청해요(지원하는 브라우저에서만).
