@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- ?v=33 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
+  <!-- ?v=34 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
   <!-- 화면 밝기: 기본은 어두운 '독서실' 화면, 고르면 밝은 '형광펜' 화면.
@@ -56,7 +56,7 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=33">
+  <link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -88,18 +88,6 @@
         <p id="quote-date" class="quote-date"></p>
         <p id="quote-text" class="quote-text"></p>
         <p id="quote-author" class="quote-author"></p>
-      </div>
-
-      <!-- 처음 온 사람용 안내: 이 사이트가 '문제만 주는 곳'이 아니라 복습·약점까지 챙겨준다는 걸 3줄로 알려줘요.
-           몇 문제 풀고 나면, 또는 '닫기'를 누르면 다시 안 보여요. -->
-      <div id="guide-card" class="card guide-card" hidden>
-        <p class="guide-title">이 사이트는 이렇게 공부해요</p>
-        <ol class="guide-steps">
-          <li>하루 목표(처음엔 20문제)를 10문제씩 나눠 풀어요. 과목은 골고루 섞여요.</li>
-          <li>틀린 문제는 오답노트에 모이고 1·3·7일 뒤에 다시 나와요.</li>
-          <li>단원별 정답률로 약한 단원을 찾아 계획에 넣어줘요.</li>
-        </ol>
-        <button id="guide-close" class="guide-close" aria-label="안내 닫기">닫기</button>
       </div>
 
       <!-- 오늘의 학습: 이 화면의 주인공. 들어오자마자 '오늘 할 것'이 보여야 고민 없이 시작해요.
@@ -154,6 +142,8 @@
       <!-- 소개: 꼭 필요한 고지(공식 기출 아님, AI 제작)는 늘 보이게, 자세한 설명은 접어둬요. -->
       <footer class="about">
         <p id="about-short" class="about-short"></p>
+        <!-- 첫 방문 둘러보기를 닫은 뒤에도 다시 볼 수 있게 둬요. -->
+        <p class="tour-again-line"><button id="tour-again" class="tour-again">사용법 다시 보기</button></p>
         <!-- 개념 정리: 문제·해설을 글로 모은 페이지. 검색·AI 검색이 읽어 갈 수 있게 홈에서 링크해 둬요. -->
         <p class="guide-links">개념 정리로 읽기: <a href="guide/korean.html">국어</a> · <a href="guide/math.html">수학</a> · <a href="guide/english.html">영어</a> · <a href="guide/history.html">한국사</a> · <a href="guide/social.html">사회</a> · <a href="guide/science.html">과학</a> · <a href="guide/ethics.html">도덕</a> · <a href="guide/techhome.html">기술·가정</a></p>
         <details class="about-more">
@@ -341,6 +331,6 @@
     계속 그러면 Ctrl+Shift+R(맥은 Cmd+Shift+R)로 강력 새로고침해 주세요.
   </div>
 
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>

@@ -195,10 +195,119 @@ const answerText = (q) => (isOrder(q) ? q.items.join(" → ") : q.choices[q.answ
 
 // 화면 전환: 보여줄 화면 하나만 켜고 나머지는 숨겨요.
 function showScreen(name) {
+  if (tour) endTour(); // 둘러보기 중에 밝게 남긴 버튼을 눌러 화면이 바뀌면 둘러보기도 끝내요.
   ["home", "subject", "quiz", "result"].forEach((s) => {
     $("screen-" + s).hidden = s !== name;
   });
   window.scrollTo(0, 0);
+}
+
+// -------------------------------------------------------------
+// 첫 방문 둘러보기
+// 화면에서 눌러야 할 곳을 하나씩 밝혀 보여줘요. 안 보이는 칸(예: 순서 문제가 없는 날)은 건너뛰어요.
+const TOUR_STEPS = [
+  { el: "today-start", title: "여기서 시작해요", body: "하루 목표를 10문제씩 나눠 풀어요. 과목은 골고루 섞여요." },
+  { el: "flow-today", title: "오늘의 순서 문제", body: "사건 4개를 일어난 순서대로 눌러요. 날마다 바뀌어요." },
+  { el: "tools", title: "틀린 문제는 다시 나와요", body: "오답노트에 모였다가 1·3·7일 뒤에 복습으로 나와요. 단원별 정답률로 약한 단원도 찾아줘요." },
+];
+let tour = null;
+
+function startTour() {
+  if (tour || $("screen-home").hidden) return;
+  const steps = TOUR_STEPS.filter((s) => {
+    const el = $(s.el);
+    return el && el.getClientRects().length > 0 && el.offsetHeight > 0;
+  });
+  if (!steps.length) return;
+
+  const shade = document.createElement("div");
+  shade.className = "tour-shade";
+  const ring = document.createElement("div");
+  ring.className = "tour-ring";
+  const tip = document.createElement("div");
+  tip.className = "tour-tip";
+  tip.setAttribute("role", "dialog");
+  tip.setAttribute("aria-labelledby", "tour-title");
+  tip.tabIndex = -1;
+  tip.innerHTML =
+    '<p class="tour-count"></p><p class="tour-title" id="tour-title"></p><p class="tour-body"></p>' +
+    '<div class="tour-actions"><button class="tour-skip">건너뛰기</button><button class="tour-next">다음</button></div>';
+  document.body.append(shade, ring, tip);
+
+  const onKey = (e) => { if (e.key === "Escape") endTour(); };
+  const onMove = () => placeTour();
+  tour = { steps, i: 0, shade, ring, tip, onKey, onMove, last: "" };
+  // 글꼴이 늦게 뜨거나 위쪽 칸 높이가 바뀌면 스크롤 없이도 버튼이 움직여요. 매 프레임 위치를 보고 바뀌었을 때만 다시 맞춰요.
+  const follow = () => {
+    if (!tour) return;
+    const r = $(tour.steps[tour.i].el).getBoundingClientRect();
+    const key = [r.left, r.top, r.width, r.height, window.innerWidth, window.innerHeight].join();
+    if (key !== tour.last) placeTour();
+    requestAnimationFrame(follow);
+  };
+  tip.querySelector(".tour-skip").addEventListener("click", endTour);
+  tip.querySelector(".tour-next").addEventListener("click", () => {
+    if (tour.i < tour.steps.length - 1) { tour.i++; showTourStep(); } else endTour();
+  });
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("resize", onMove);
+  window.addEventListener("scroll", onMove, { passive: true });
+  showTourStep();
+  requestAnimationFrame(follow);
+}
+
+function showTourStep() {
+  const s = tour.steps[tour.i];
+  const last = tour.i === tour.steps.length - 1;
+  tour.tip.querySelector(".tour-count").textContent = (tour.i + 1) + " / " + tour.steps.length;
+  tour.tip.querySelector(".tour-title").textContent = s.title;
+  tour.tip.querySelector(".tour-body").textContent = s.body;
+  tour.tip.querySelector(".tour-next").textContent = last ? "알겠어요" : "다음";
+  tour.tip.querySelector(".tour-skip").hidden = last;
+  $(s.el).scrollIntoView({ block: "center" });
+  placeTour();
+  // 말풍선 자체에 초점을 둬요. 버튼에 바로 두면 처음부터 굵은 초점 테두리가 보여서요. Tab을 누르면 버튼으로 가요.
+  tour.tip.focus({ preventScroll: true });
+}
+
+// 구멍 위치와 말풍선 위치를 다시 계산해요. 화면을 돌리거나 스크롤해도 따라가요.
+function placeTour() {
+  if (!tour) return;
+  const pad = 6;
+  const r = $(tour.steps[tour.i].el).getBoundingClientRect();
+  tour.last = [r.left, r.top, r.width, r.height, window.innerWidth, window.innerHeight].join();
+  const x = r.left - pad, y = r.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+  const W = window.innerWidth, H = window.innerHeight, rad = Math.min(14, h / 2);
+  // 화면 전체 사각형에서 둥근 사각형 하나를 빼서(evenodd) 그 자리만 덮지 않아요.
+  tour.shade.style.clipPath = "path(evenodd, 'M0 0H" + W + "V" + H + "H0Z" +
+    "M" + (x + rad) + " " + y + "H" + (x + w - rad) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + rad) +
+    "V" + (y + h - rad) + "Q" + (x + w) + " " + (y + h) + " " + (x + w - rad) + " " + (y + h) +
+    "H" + (x + rad) + "Q" + x + " " + (y + h) + " " + x + " " + (y + h - rad) +
+    "V" + (y + rad) + "Q" + x + " " + y + " " + (x + rad) + " " + y + "Z')";
+  Object.assign(tour.ring.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+
+  const tip = tour.tip;
+  const tw = Math.min(W - 40, Math.max(w, 320));
+  tip.style.width = tw + "px";
+  tip.style.left = Math.max(20, Math.min(x, W - tw - 20)) + "px";
+  const th = tip.offsetHeight, gap = 12;
+  let top;
+  if (y - gap - th >= 12) top = y - gap - th;                 // 위에 자리가 있으면 위
+  else if (y + h + gap + th <= H - 12) top = y + h + gap;     // 아니면 아래
+  else top = H - th - 12;                                     // 칸이 화면보다 크면 화면 아래쪽에
+  tip.style.top = top + "px";
+}
+
+function endTour() {
+  if (!tour) return;
+  save("tourDone", true);
+  tour.shade.remove();
+  tour.ring.remove();
+  tour.tip.remove();
+  document.removeEventListener("keydown", tour.onKey);
+  window.removeEventListener("resize", tour.onMove);
+  window.removeEventListener("scroll", tour.onMove);
+  tour = null;
 }
 
 // 과목의 문제 파일 불러오기. 한 번 불러온 건 cache에 보관해요.
@@ -599,8 +708,10 @@ async function renderHome() {
   renderTools(info, entries);
   await renderFlowToday(info);
 
-  // 처음 온 사람 안내: 닫았거나 10문제 넘게 풀었으면 안 보여요.
-  $("guide-card").hidden = load("guideClosed", false) === true || info.seen >= 10;
+  // 처음 온 사람 둘러보기: 한 번 닫았거나, 예전 안내 카드를 닫았거나, 10문제 넘게 풀었으면 안 띄워요.
+  if (!load("tourDone", false) && load("guideClosed", false) !== true && info.seen < 10) {
+    requestAnimationFrame(startTour);
+  }
 
   // 신뢰 카드
   $("about-text").textContent = state.config.about || "";
@@ -1431,9 +1542,9 @@ async function init() {
   });
   renderThemeBtn();
   on("dont-know", "click", dontKnow);
-  on("guide-close", "click", () => {
-    save("guideClosed", true);
-    $("guide-card").hidden = true;
+  on("tour-again", "click", () => {
+    window.scrollTo(0, 0);
+    startTour();
   });
 
   // 일부 컴퓨터 브라우저는 숨긴 날짜칸을 눌러도 달력이 안 열려요.
