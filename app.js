@@ -206,7 +206,7 @@ function showScreen(name) {
 // 첫 방문 둘러보기
 // 화면마다 처음 한 번 떠요. 두 가지 방식을 섞어 써요.
 //   spot: 핵심 칸 하나를 통째로 밝히고 말풍선으로 설명 (하나씩 넘김)
-//   map : 부속 기능 여러 개를 한 장에 화살표로 한꺼번에 소개
+//   map : 부속 기능 여러 개에 번호를 달고, 설명 상자에 번호 목록으로 한꺼번에 소개
 // 둘러보는 동안은 화면을 눌러도 아무 일도 안 일어나요. 설명하던 칸을 눌러 다른 화면으로 가 버리면
 // 설명이 끊기기 때문이에요. 다시 보려면 홈 위쪽 ? 버튼을 눌러요.
 // -------------------------------------------------------------
@@ -221,25 +221,25 @@ const TOURS = {
     { kind: "spot", els: ["ready-title", "ready-list"], title: "과목별로 풀기",
       body: "과목을 고르면 단원별로 골라 풀거나, 그 과목 오답만 다시 풀 수 있어요." },
     { kind: "map", title: "그 밖의 기능", body: "이 설명은 위쪽 ? 버튼으로 언제든 다시 볼 수 있어요.", top: true, marks: [
-      { el: "help-btn", text: "사용법 다시 보기", side: "left", drop: 30 },
-      { el: "theme-btn", text: "밝은 화면 / 어두운 화면", side: "left", drop: 66 },
-      { el: "dday-btn", text: "시험일을 넣으면 D-day가 떠요", side: "left", drop: 102 },
-      { el: "goal-toggle", text: "하루 목표 문제 수와 과목 바꾸기", side: "left", drop: 34, up: true },
+      { el: "help-btn", text: "사용법 다시 보기" },
+      { el: "theme-btn", text: "밝은 화면 / 어두운 화면" },
+      { el: "dday-btn", text: "시험일을 넣으면 D-day가 떠요" },
+      { el: "goal-toggle", text: "하루 목표 문제 수와 과목 바꾸기" },
     ] },
   ],
   subject: [
     { kind: "map", title: "과목 화면", top: true, marks: [
-      { el: "subject-overview", text: "이 과목에서 푼 문제, 정답률, 오답 수", side: "right", drop: 30 },
-      { el: "unit-list", first: "button.unit-row", text: "단원을 누르면 그 단원만 풀어요. 점 색이 정답률이에요", side: "right", drop: 30 },
-      { el: "subject-wrong-btn", text: "이 과목 오답만 다시", side: "right", drop: 64, up: true },
-      { el: "subject-all-btn", text: "이 과목 아무 단원이나 10문제", side: "left", drop: 30, up: true },
+      { el: "subject-overview", text: "이 과목에서 푼 문제, 정답률, 오답 수" },
+      { el: "unit-list", first: "button.unit-row", text: "단원을 누르면 그 단원만 풀어요. 점 색이 정답률이에요" },
+      { el: "subject-wrong-btn", text: "이 과목 오답만 다시" },
+      { el: "subject-all-btn", text: "이 과목 아무 단원이나 10문제" },
     ] },
   ],
   quiz: [
     { kind: "map", title: "문제 화면", top: true, marks: [
-      { el: "quit-btn", text: "그만 풀고 나가기", side: "right", drop: 30 },
-      { el: "quiz-progress", text: "지금 몇 번째 문제인지", side: "left", drop: 30 },
-      { el: "dont-know", text: "모르면 찍지 말고 눌러요. 복습에 넣어 줘요", side: "right", drop: 30, up: true },
+      { el: "quit-btn", text: "그만 풀고 나가기" },
+      { el: "quiz-progress", text: "지금 몇 번째 문제인지" },
+      { el: "dont-know", text: "모르면 찍지 말고 눌러요. 복습에 넣어 줘요" },
     ] },
   ],
 };
@@ -288,9 +288,11 @@ function startTour(name) {
   layer.innerHTML =
     '<div class="tour-shade"></div><div class="tour-block"></div><div class="tour-marks"></div>' +
     '<div class="tour-tip" role="dialog" aria-labelledby="tour-title" tabindex="-1">' +
-    '<p class="tour-count"></p><p class="tour-title" id="tour-title"></p><p class="tour-body"></p>' +
+    '<p class="tour-count"></p><p class="tour-title" id="tour-title"></p><p class="tour-body"></p><ol class="tour-legend"></ol>' +
     '<div class="tour-actions"><button class="tour-skip">건너뛰기</button><button class="tour-next">다음</button></div></div>';
   document.body.appendChild(layer);
+  // 뒤 화면은 눌리지도, Tab으로 가지도 않게 잠가요(설명하던 버튼을 눌러 기능으로 넘어가 버리지 않게).
+  document.querySelectorAll(".screen").forEach((el) => { el.inert = true; });
 
   const onKey = (e) => { if (e.key === "Escape") endTour(); };
   tour = { name, steps, i: 0, layer, onKey, last: "" };
@@ -324,6 +326,10 @@ function showTourStep() {
   tip.querySelector(".tour-title").textContent = s.title;
   tip.querySelector(".tour-body").textContent = s.body || "";
   tip.querySelector(".tour-body").hidden = !s.body;
+  const legend = tip.querySelector(".tour-legend");
+  const shown = s.kind === "map" ? s.marks.filter((m) => tourRect([m.el], m.first)) : [];
+  legend.innerHTML = shown.map((m, k) => "<li><span>" + (k + 1) + "</span>" + escapeHtml(m.text) + "</li>").join("");
+  legend.hidden = !shown.length;
   tip.querySelector(".tour-next").textContent = last ? "알겠어요" : "다음";
   tip.querySelector(".tour-skip").hidden = last;
 
@@ -360,22 +366,11 @@ function placeTour() {
 
   let html = holes.map((h) =>
     '<div class="tour-ring' + (s.kind === "map" ? " dashed" : "") + '" style="left:' + h.x + "px;top:" + h.y + "px;width:" + h.w + "px;height:" + h.h + 'px"></div>').join("");
-  let svg = "";
   if (s.kind === "map") {
-    // 칸에서 위나 아래로 짧은 선을 긋고, 선 끝 옆에 설명을 둬요.
-    holes.forEach((h) => {
-      const m = h.m;
-      const cx = Math.round(Math.max(24, Math.min(W - 24, m.side === "right" ? h.x + Math.min(28, h.w / 2) : h.x + h.w / 2)));
-      const y0 = m.up ? h.y - 3 : h.y + h.h + 3;
-      const y1 = m.up ? y0 - m.drop : y0 + m.drop;
-      svg += '<path d="M' + cx + " " + y1 + "L" + cx + " " + y0 + '"/>' +
-        '<path d="M' + (cx - 4) + " " + (y0 + (m.up ? -6 : 6)) + "L" + cx + " " + y0 + "L" + (cx + 4) + " " + (y0 + (m.up ? -6 : 6)) + '"/>';
-      const pos = m.side === "right"
-        ? "left:" + (cx + 8) + "px;max-width:" + (W - cx - 20) + "px"
-        : "right:" + (W - cx + 8) + "px;max-width:" + (cx - 20) + "px";
-      html += '<p class="tour-label ' + m.side + '" style="' + pos + ";top:" + y1 + 'px">' + escapeHtml(m.text) + "</p>";
+    // 칸마다 왼쪽 위 모서리에 번호를 달고, 설명은 아래 상자의 번호 목록에 적어요(계획표처럼).
+    holes.forEach((h, k) => {
+      html += '<span class="tour-num" style="left:' + Math.max(4, h.x - 9) + "px;top:" + Math.max(4, h.y - 9) + 'px">' + (k + 1) + "</span>";
     });
-    html += '<svg class="tour-arrows" width="' + W + '" height="' + H + '">' + svg + "</svg>";
   }
   marks.innerHTML = html;
 
@@ -391,11 +386,11 @@ function placeTour() {
     else top = H - th - 12;
     tip.style.top = top + "px";
   } else {
-    tip.style.width = Math.min(W - 40, 360) + "px";
+    tip.style.width = Math.min(W - 40, 400) + "px";
     tip.style.left = (W - tip.offsetWidth) / 2 + "px";
     // 설명 상자는 밝힌 칸이나 화살표 설명을 가리지 않는 자리에 둬요. 아래 → 가운데 → 위에서부터 빈 곳 순서.
     const busy = holes.map((h) => ({ top: h.y, bottom: h.y + h.h }))
-      .concat(Array.from(marks.querySelectorAll(".tour-label")).map((l) => l.getBoundingClientRect()));
+      .concat(Array.from(marks.querySelectorAll(".tour-num")).map((l) => l.getBoundingClientRect()));
     const free = (t) => busy.every((b) => t + th + 8 < b.top || t - 8 > b.bottom);
     const tries = [H - th - 20, (H - th) / 2];
     for (let t = 12; t < H - th; t += 16) tries.push(t);
@@ -407,6 +402,7 @@ function endTour() {
   if (!tour) return;
   save("tour." + tour.name, true);
   tour.layer.remove();
+  document.querySelectorAll(".screen").forEach((el) => { el.inert = false; });
   document.removeEventListener("keydown", tour.onKey);
   tour = null;
 }
