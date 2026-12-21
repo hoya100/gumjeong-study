@@ -1,4 +1,4 @@
-# © 2026 검정고시 연습 퀴즈. All rights reserved. 허락 없이 복제·재배포 금지.
+# © 2026 새벽반. All rights reserved. 허락 없이 복제·재배포 금지.
 """'왜' 해설(flow_why.py 등)을 data/history.json에 적용하는 스크립트.
 
 사용법: python3 tools/apply_why.py
