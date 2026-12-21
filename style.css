@@ -159,25 +159,25 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .home-top .eyebrow { font-size: 17px; color: var(--ink); letter-spacing: -0.01em; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 /* 한 줄 소개: 이름 바로 아래에 붙여 한 덩어리로. 자리가 모자라면 낱말 단위로 두 줄이 돼요. */
-.brand-tagline { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
-/* 이름 줄 높이를 버튼 높이와 맞춰, 소개 글이 두 줄이 돼도 이름은 버튼과 같은 높이에 머물러요. */
-.home-top { align-items: flex-start; }
-.home-top .brand { align-items: flex-start; }
-.home-top .eyebrow { line-height: 40px; }
-.home-top .brand-mark { margin-top: 8px; }
+.brand-tagline { margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
 /* 폰: 오른쪽 버튼을 조금 줄여 이름·소개 자리를 넓혀요. */
 @media (max-width: 480px) {
   .home-top { gap: 10px; }
   .home-top .brand { gap: 8px; }
   .home-top-right { gap: 6px; }
   .home-top .icon-btn { width: 34px; height: 34px; }
-  .home-top .eyebrow { line-height: 34px; }
-  .home-top .brand-mark { margin-top: 5px; }
   .home-top .dday-btn { font-size: 17px; margin-left: 4px; }
   .brand-tagline { white-space: nowrap; }
 }
-/* 360px처럼 아주 좁은 폰에서는 소개가 낱말 단위로 두 줄이 돼요(버튼과 겹치지 않게). */
-@media (max-width: 380px) { .brand-tagline { white-space: normal; } }
+/* 360px처럼 아주 좁은 폰: '공부방'은 둘째 줄로 내려가요.
+   이때 '새벽반'이 위로 밀리지 않게 이름 줄을 버튼(34px) 가운데 높이에 고정하고, 소개 글만 아래로 늘어나게 해요. */
+@media (max-width: 380px) {
+  .home-top { align-items: flex-start; }
+  .home-top .brand { align-items: flex-start; }
+  .home-top .eyebrow { line-height: 24px; margin-top: 5px; }
+  .home-top .brand-mark { margin-top: 5px; }
+  .brand-tagline { white-space: normal; }
+}
 .brand-mark { display: block; width: 24px; height: 24px; flex: none; }
 .home-top-right { display: flex; align-items: center; gap: 12px; }
 .theme-btn { width: 36px; height: 36px; }
