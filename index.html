@@ -14,6 +14,9 @@
        이게 없으면 주소만 덩그러니 보여서 아무도 안 눌러요.
        이미지 주소는 반드시 https://로 시작하는 '전체 주소'여야 해요. 미리보기를 만드는 쪽(카톡 서버 등)이
        우리 사이트 밖에서 이 그림을 찾아오기 때문이에요. -->
+  <link rel="canonical" href="https://hoya100.github.io/gumjeong-study/">
+  <!-- 검색엔진·AI 검색이 읽는 사이트 소개(구조화 데이터). 무료 학습용 웹 앱이라는 걸 알려 줘요. -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"검정고시 연습 퀴즈","url":"https://hoya100.github.io/gumjeong-study/","applicationCategory":"EducationalApplication","operatingSystem":"웹 브라우저","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"고졸 검정고시 무료 연습 퀴즈. 국어·수학·영어·한국사·사회·과학·도덕·기술·가정, 1·3·7일 자동 복습과 단원별 약점 지도.","educationalLevel":"고졸 검정고시"}</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="검정고시 연습 퀴즈">
   <meta property="og:title" content="검정고시 연습 퀴즈 · 국어·수학·영어·한국사·사회·과학 외">
@@ -29,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- ?v=37 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
+  <!-- ?v=38 은 '버전 표시'예요. 파일을 고칠 때마다 이 숫자를 올리면
        브라우저가 주소가 바뀐 걸 보고 옛날 파일 대신 새 파일을 받아와요(캐시 무력화).
        아래 app.js의 ?v= 숫자와 항상 같이 올려주세요. -->
   <!-- 화면 밝기: 기본은 어두운 '독서실' 화면, 고르면 밝은 '형광펜' 화면.
@@ -56,7 +59,7 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
   <!-- 화면은 4개(홈 → 과목 → 퀴즈 → 결과)이고 페이지는 하나예요.
@@ -110,7 +113,7 @@
         <div id="goal-row" class="goal-row" hidden>
           <span>하루 목표 문제 수</span>
           <div id="goal-chips" class="goal-chips"></div>
-          <span>내 시험 과목 <small>(오늘의 학습에 섞어 넣을 과목)</small></span>
+          <span>내 시험 과목 <small>(선택 과목은 하나만 골라요)</small></span>
           <div id="subject-chips" class="subject-chips"></div>
         </div>
       </div>
@@ -276,6 +279,8 @@
         <p id="feedback-note" class="feedback-note" hidden></p>
         <!-- 제보 링크 + 문제 번호. 폼에 번호가 자동으로 안 채워져도, 보고 적을 수 있게 같이 보여줘요. -->
         <p class="report-row">
+          <!-- 이 문제가 실린 개념 정리 단원으로 바로 가기. 새 탭이라 풀던 퀴즈는 그대로예요. -->
+          <a id="guide-link" class="guide-link" target="_blank" rel="noopener" hidden>이 단원 개념 정리</a>
           <a id="report-link" class="report-link" target="_blank" rel="noopener" hidden>문제에 오류가 있나요?</a>
           <span id="report-id" class="report-id"></span>
         </p>
@@ -332,6 +337,6 @@
     계속 그러면 Ctrl+Shift+R(맥은 Cmd+Shift+R)로 강력 새로고침해 주세요.
   </div>
 
-  <script src="app.js?v=37"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>

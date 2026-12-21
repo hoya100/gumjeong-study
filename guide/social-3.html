@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=33">
+  <link rel="stylesheet" href="../style.css?v=38">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"사회","item":"https://hoya100.github.io/gumjeong-study/guide/social.html"},{"@type":"ListItem","position":4,"name":"생활공간과 사회","item":"https://hoya100.github.io/gumjeong-study/guide/social-3.html"}]},{"@type":"Quiz","name":"검정고시 사회 생활공간과 사회 개념 정리","about":{"@type":"Thing","name":"사회 생활공간과 사회"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s019","text":"산업화로 2차·3차 산업이 발달하면서 도시에 사는 인구의 비율이 높아지는 현상은?","acceptedAnswer":{"@type":"Answer","text":"도시화"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s020","text":"대도시의 높은 땅값과 혼잡을 피해 주거 기능 등이 도시 주변 지역으로 옮겨 가는 현상은?","acceptedAnswer":{"@type":"Answer","text":"교외화"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s021","text":"도심에 상업·업무 기능이 집중되고 주거 기능이 빠져나가, 낮에는 사람이 많지만 밤에는 텅 비는 현상은?","acceptedAnswer":{"@type":"Answer","text":"인구 공동화 현상"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s022","text":"도시 중심부의 기온이 주변 지역보다 높게 나타나는 현상은?","acceptedAnswer":{"@type":"Answer","text":"열섬 현상"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s023","text":"교통·통신이 발달하면서 나타나는 변화로 옳은 것은?","acceptedAnswer":{"@type":"Answer","text":"지역 간 이동 시간이 줄어든다."}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s024","text":"고속 철도가 개통된 뒤 주변 중소 도시의 사람들이 대도시로 쇼핑이나 진료를 가면서 중소 도시의 상권이 약해지는 현상은?","acceptedAnswer":{"@type":"Answer","text":"빨대 효과"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s025","text":"정보화로 생겨난 문제로, 정보에 접근하고 활용하는 능력이 계층이나 지역에 따라 차이 나는 현상은?","acceptedAnswer":{"@type":"Answer","text":"정보 격차"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s026","text":"출산율이 낮아지고 평균 수명이 늘어나면서 전체 인구 중 노인 인구의 비율이 높아지는 현상은?","acceptedAnswer":{"@type":"Answer","text":"고령화"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-3.html#s027","text":"지역의 특산물이나 지역 자체를 하나의 상표(브랜드)처럼 만들어 이미지를 높이는 전략은?","acceptedAnswer":{"@type":"Answer","text":"지역 브랜드"}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 검정고시 연습 퀴즈</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>

@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=33">
+  <link rel="stylesheet" href="../style.css?v=38">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"사회","item":"https://hoya100.github.io/gumjeong-study/guide/social.html"},{"@type":"ListItem","position":4,"name":"인간, 사회, 환경과 행복","item":"https://hoya100.github.io/gumjeong-study/guide/social-1.html"}]},{"@type":"Quiz","name":"검정고시 사회 인간, 사회, 환경과 행복 개념 정리","about":{"@type":"Thing","name":"사회 인간, 사회, 환경과 행복"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s001","text":"사회 현상이 시간의 흐름에 따라 어떻게 변해 왔는지에 초점을 두는 관점은?","acceptedAnswer":{"@type":"Answer","text":"시간적 관점"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s002","text":"인구가 어느 지역에 많이 모여 사는지 지도에 나타내 살펴보는 것은 어떤 관점에 해당할까?","acceptedAnswer":{"@type":"Answer","text":"공간적 관점"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s003","text":"사회 현상을 도덕적 가치 판단과 규범의 측면에서 바라보는 관점은?","acceptedAnswer":{"@type":"Answer","text":"윤리적 관점"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s004","text":"시간적·공간적·사회적·윤리적 관점을 함께 활용해 사회 현상을 바라보는 것을 무엇이라고 할까?","acceptedAnswer":{"@type":"Answer","text":"통합적 관점"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s005","text":"행복의 기준에 대한 설명으로 옳은 것은?","acceptedAnswer":{"@type":"Answer","text":"시대와 지역, 사람에 따라 달라질 수 있다."}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s006","text":"행복한 삶을 위한 조건 중 '질 높은 정주 환경'이 뜻하는 것은?","acceptedAnswer":{"@type":"Answer","text":"사람들이 머물러 살아가는 주거지와 주변 환경"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s007","text":"행복한 삶을 위한 조건으로, 국민이 정치 과정에 자유롭게 참여하고 권리를 보장받는 것을 뜻하는 것은?","acceptedAnswer":{"@type":"Answer","text":"민주주의의 발전"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s008","text":"아리스토텔레스가 말한, 인간이 추구하는 삶의 궁극적 목적은?","acceptedAnswer":{"@type":"Answer","text":"행복"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-1.html#s009","text":"행복한 삶을 위해 자신의 삶을 돌아보고 바람직한 삶의 방향을 고민하는 태도는?","acceptedAnswer":{"@type":"Answer","text":"도덕적 성찰"}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 검정고시 연습 퀴즈</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>

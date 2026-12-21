@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=33">
+  <link rel="stylesheet" href="../style.css?v=38">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"사회","item":"https://hoya100.github.io/gumjeong-study/guide/social.html"},{"@type":"ListItem","position":4,"name":"미래와 지속 가능한 삶","item":"https://hoya100.github.io/gumjeong-study/guide/social-9.html"}]},{"@type":"Quiz","name":"검정고시 사회 미래와 지속 가능한 삶 개념 정리","about":{"@type":"Thing","name":"사회 미래와 지속 가능한 삶"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s073","text":"미래 세대가 필요로 하는 것을 해치지 않으면서 현재 세대의 필요를 충족하는 발전은?","acceptedAnswer":{"@type":"Answer","text":"지속 가능한 발전"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s074","text":"인구가 많은 국가에서 주로 나타나는 인구 문제로 알맞은 것은?","acceptedAnswer":{"@type":"Answer","text":"식량 부족과 일자리 부족"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s075","text":"석유, 석탄, 천연가스처럼 오랜 세월 동안 묻혀 있던 생물의 유해로 만들어진 에너지 자원은?","acceptedAnswer":{"@type":"Answer","text":"화석 연료"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s076","text":"자원이 특정 지역에 치우쳐 분포하는 성질을 무엇이라고 할까?","acceptedAnswer":{"@type":"Answer","text":"편재성"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s077","text":"제품을 살 때 생산자에게 정당한 대가가 돌아가는지 따져 보고 공정 무역 제품을 사는 것과 관련 깊은 소비는?","acceptedAnswer":{"@type":"Answer","text":"윤리적 소비"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s078","text":"남북한 통일이 필요한 이유로 알맞지 않은 것은?","acceptedAnswer":{"@type":"Answer","text":"분단 비용을 계속 늘리기 위해"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s079","text":"인공 지능, 사물 인터넷, 빅데이터 등이 이끄는 산업과 사회의 큰 변화를 무엇이라고 할까?","acceptedAnswer":{"@type":"Answer","text":"제4차 산업 혁명"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-9.html#s080","text":"국제 연합(UN)이 2015년에 채택한, 2030년까지 전 세계가 함께 이루기로 한 17개 목표는?","acceptedAnswer":{"@type":"Answer","text":"지속 가능 발전 목표(SDGs)"}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 검정고시 연습 퀴즈</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>

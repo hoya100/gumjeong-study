@@ -42,7 +42,8 @@
       gtag("config", "G-2323NZYYR1");
     })();
   </script>
-  <link rel="stylesheet" href="../style.css?v=33">
+  <link rel="stylesheet" href="../style.css?v=38">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hoya100.github.io/gumjeong-study/"},{"@type":"ListItem","position":2,"name":"개념 정리","item":"https://hoya100.github.io/gumjeong-study/guide/"},{"@type":"ListItem","position":3,"name":"사회","item":"https://hoya100.github.io/gumjeong-study/guide/social.html"},{"@type":"ListItem","position":4,"name":"시장 경제와 금융","item":"https://hoya100.github.io/gumjeong-study/guide/social-5.html"}]},{"@type":"Quiz","name":"검정고시 사회 시장 경제와 금융 개념 정리","about":{"@type":"Thing","name":"사회 시장 경제와 금융"},"educationalLevel":"고졸 검정고시","inLanguage":"ko","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html","hasPart":[{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s037","text":"어떤 것을 선택함으로써 포기한 대안 중 가장 큰 가치를 무엇이라고 할까?","acceptedAnswer":{"@type":"Answer","text":"기회비용"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s038","text":"시장 가격의 기능에 따라 생산과 소비가 자율적으로 이루어지는 경제 체제는?","acceptedAnswer":{"@type":"Answer","text":"시장 경제 체제"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s039","text":"독과점, 공공재 부족, 외부 효과처럼 시장이 자원을 효율적으로 배분하지 못하는 현상은?","acceptedAnswer":{"@type":"Answer","text":"시장 실패"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s040","text":"어떤 경제 활동이 다른 사람에게 의도하지 않은 이익이나 손해를 주면서도 그 대가를 주고받지 않는 것은?","acceptedAnswer":{"@type":"Answer","text":"외부 효과"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s041","text":"기업이 이윤 추구 외에 사회 구성원으로서 지켜야 할 책임을 가리키는 말은?","acceptedAnswer":{"@type":"Answer","text":"기업의 사회적 책임"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s042","text":"한 나라가 다른 나라보다 더 적은 기회비용으로 생산할 수 있는 상품에 특화해 교역하면 서로 이익이 된다는 이론은?","acceptedAnswer":{"@type":"Answer","text":"비교 우위"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s043","text":"자산 관리에서 투자한 돈을 손실 없이 되찾을 수 있는 정도를 뜻하는 것은?","acceptedAnswer":{"@type":"Answer","text":"안전성"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s044","text":"주식, 예금, 채권처럼 여러 금융 상품에 나누어 투자하는 이유로 가장 알맞은 것은?","acceptedAnswer":{"@type":"Answer","text":"위험을 줄이기 위해"}},{"@type":"Question","eduQuestionType":"Flashcard","url":"https://hoya100.github.io/gumjeong-study/guide/social-5.html#s045","text":"기업이 자금을 마련하려고 발행하며, 투자자에게 회사의 소유권 일부를 주는 증서는?","acceptedAnswer":{"@type":"Answer","text":"주식"}}]}]}</script>
 </head>
 <body>
   <div class="wrap guide">
@@ -65,5 +66,17 @@
       <p class="copyright">© 2026 검정고시 연습 퀴즈</p>
     </footer>
   </div>
+  <script>
+    // 퀴즈 해설의 '이 단원 개념 정리'로 들어오면(#문제번호) 그 문제의 해설을 펼쳐 둬요.
+    (function () {
+      var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var why = el && el.querySelector("details");
+      if (why) why.open = true;
+      // 폰에서 과목 탭이 옆으로 넘치면, 지금 과목 탭이 화면 안에 보이게 밀어 둬요.
+      var tabs = document.querySelector(".g-tabs");
+      var cur = tabs && tabs.querySelector("[aria-current]");
+      if (cur && cur.offsetLeft + cur.offsetWidth > tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft - 20;
+    })();
+  </script>
 </body>
 </html>
