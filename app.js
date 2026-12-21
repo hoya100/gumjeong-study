@@ -1,7 +1,7 @@
-// © 2026 검정고시 연습 퀴즈. All rights reserved.
+// © 2026 새벽반. All rights reserved.
 // 허락 없이 복제·재배포·상업적 이용·AI 학습용 수집을 금지합니다.
 // =============================================================
-// 검정고시 연습 퀴즈 - 동작 코드
+// 새벽반 - 동작 코드
 // 흐름: 설정 불러오기 → 홈(과목) → 과목(단원·약점) → 퀴즈 → 결과
 // 문제 종류: 4지선다(기본), 흐름(사건 순서 배열, type: "order")
 // =============================================================
@@ -1627,8 +1627,10 @@ async function init() {
     return;
   }
 
-  document.title = state.config.siteName;
+  // 탭 제목에는 '검정고시'도 같이 둬요. 검색에서 무슨 사이트인지 바로 알 수 있게요.
+  document.title = state.config.siteName + " · 고졸 검정고시 연습 퀴즈";
   $("site-name").textContent = state.config.siteName;
+  if (state.config.tagline) $("site-tagline").textContent = state.config.tagline;
 
   // 버튼 연결. 요소가 없을 때 바로 멈추지 않도록 on() 도우미를 써요.
   // (예전에 빈 화면이 된 건 없는 버튼에 연결하려다 코드 전체가 멈춘 것이었어요.)
