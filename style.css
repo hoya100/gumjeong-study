@@ -159,11 +159,12 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .home-top .eyebrow { font-size: 17px; color: var(--ink); letter-spacing: -0.01em; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 /* 한 줄 소개: 이름 바로 아래에 붙여 한 덩어리로. 자리가 모자라면 낱말 단위로 두 줄이 돼요. */
-.brand-tagline { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.brand-tagline { margin: 1px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
 /* 이름 줄 높이를 버튼 높이와 맞춰, 소개 글이 두 줄이 돼도 이름은 버튼과 같은 높이에 머물러요. */
 .home-top { align-items: flex-start; }
 .home-top .brand { align-items: flex-start; }
-.home-top .eyebrow { line-height: 40px; }
+/* 이름 글자 가운데가 버튼(40px) 가운데에 오도록 위 여백 8 + 줄 높이 24. 소개 글은 이름에 바짝 붙여요. */
+.home-top .eyebrow { line-height: 24px; margin-top: 8px; }
 .home-top .brand-mark { margin-top: 8px; }
 /* 폰: 오른쪽 버튼을 조금 줄여 이름·소개 자리를 넓혀요. */
 @media (max-width: 480px) {
@@ -171,7 +172,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
   .home-top .brand { gap: 8px; }
   .home-top-right { gap: 6px; }
   .home-top .icon-btn { width: 34px; height: 34px; }
-  .home-top .eyebrow { line-height: 34px; }
+  .home-top .eyebrow { margin-top: 5px; }
   .home-top .brand-mark { margin-top: 5px; }
   .home-top .dday-btn { font-size: 17px; margin-left: 4px; }
   .brand-tagline { white-space: nowrap; }
