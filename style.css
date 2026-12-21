@@ -155,12 +155,22 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .row-icon { width: 24px; flex-shrink: 0; display: inline-flex; justify-content: center; color: var(--sub); }
 
 /* ---------- 홈: 머리줄 ---------- */
-.home-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 12px; padding: 24px 0 16px; }
+.home-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 24px 0 16px; }
 .home-top .eyebrow { font-size: 17px; color: var(--ink); letter-spacing: -0.01em; }
-.brand { display: flex; align-items: center; gap: 10px; }
-/* 한 줄 소개: 이름은 버튼과 같은 높이에 두고, 소개는 그 아래 줄로 넉넉히 내려요.
-   화면이 좁아도 이름이 위로 밀려 올라가지 않아요. 왼쪽은 이름 글자에 맞춤(로고 24 + 간격 10). */
-.brand-tagline { flex-basis: 100%; margin: 10px 0 0 34px; font-size: 13px; color: var(--muted); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* 한 줄 소개: 이름 바로 아래에 붙여 한 덩어리로. 자리가 모자라면 낱말 단위로 두 줄이 돼요. */
+.brand-tagline { margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+/* 폰: 오른쪽 버튼을 조금 줄여 이름·소개 자리를 넓혀요. */
+@media (max-width: 480px) {
+  .home-top { gap: 10px; }
+  .home-top .brand { gap: 8px; }
+  .home-top-right { gap: 6px; }
+  .home-top .icon-btn { width: 34px; height: 34px; }
+  .home-top .dday-btn { font-size: 17px; margin-left: 4px; }
+  .brand-tagline { white-space: nowrap; }
+}
+/* 360px처럼 아주 좁은 폰에서는 소개가 낱말 단위로 두 줄이 돼요(버튼과 겹치지 않게). */
+@media (max-width: 380px) { .brand-tagline { white-space: normal; } }
 .brand-mark { display: block; width: 24px; height: 24px; flex: none; }
 .home-top-right { display: flex; align-items: center; gap: 12px; }
 .theme-btn { width: 36px; height: 36px; }
